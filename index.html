@@ -40,6 +40,7 @@ small,.muted{color:#64748b;font-size:13px}
 .chat-msg{padding:10px 12px;margin:8px 0;border-radius:10px;white-space:pre-wrap;line-height:1.6}
 .user-msg{background:#dbeafe;color:#1e3a8a}.bot-msg{background:#e2e8f0;color:#0f172a}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.checklist-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .metric{background:#f8fafc;border:1px solid #e2e8f0;padding:14px;border-radius:12px}
 .metric h2{margin:6px 0 0;color:#0f172a}
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#ffffff;border-top:1px solid #cbd5e1;display:grid;gap:4px;padding:6px 8px;z-index:999;box-shadow:0 -4px 16px rgba(15,23,42,.08)}
@@ -51,7 +52,13 @@ small,.muted{color:#64748b;font-size:13px}
 .bell-badge{position:absolute;top:-4px;right:-4px;background:#dc2626;color:#fff;font-size:11px;font-weight:700;min-width:22px;height:22px;padding:0 5px;border-radius:999px;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
 .notif-modal{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:1002;display:flex;align-items:flex-end;justify-content:center;padding:12px}
 .notif-sheet{background:#fff;width:100%;max-width:640px;max-height:82vh;overflow:auto;border-radius:18px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
-@media(max-width:560px){.actions,.specialties{grid-template-columns:1fr}.nav-btn{font-size:11px;padding:8px 2px}}
+@media(max-width:560px){.actions,.specialties,.checklist-grid{grid-template-columns:1fr}.nav-btn{font-size:11px;padding:8px 2px}}
+@media print{
+  body{background:#fff;padding:0}
+  header,.bottom-nav,.bell-fab,#notifDrawerModal,#systemMessage,button,input,select,textarea{display:none!important}
+  main{max-width:100%;margin:0;padding:0}
+  .card{box-shadow:none;border:0;padding:0;margin:0}
+}
 </style>
 </head>
 <body>
@@ -129,6 +136,15 @@ small,.muted{color:#64748b;font-size:13px}
 <p id="reqAdminMsg"></p>
 <div id="requests"></div></div>
 
+<div class="card hidden" id="admCard_visitReports">
+  <h3>تقرير زيارة فرع — Fawry Plus</h3>
+  <div id="adminVisitFormMount"></div>
+  <hr style="margin:16px 0;border:0;border-top:1px solid #e2e8f0">
+  <h4>سجل تقارير زيارات الفروع</h4>
+  <button type="button" class="secondary" onclick="loadVisitReports('admin')">تحديث تقارير الزيارات</button>
+  <div id="adminVisitReportsList"></div>
+</div>
+
 <div class="card hidden" id="admCard_adminRole"><h3>إضافة / ترقية مسؤول إداري</h3>
 <p class="muted">أدخل البريد الإلكتروني المسجل في النظام لمنحه صلاحيات الإدارة.</p>
 <input id="newAdminEmail" type="email" placeholder="البريد الإلكتروني للمسؤول الجديد">
@@ -146,7 +162,7 @@ small,.muted{color:#64748b;font-size:13px}
 <nav class="bottom-nav admin-nav" id="adminBottomNav">
   <button type="button" class="nav-btn active" id="admTab_home" onclick="switchAdminView('home')">الرئيسية</button>
   <button type="button" class="nav-btn" id="admTab_requests" onclick="switchAdminView('requests')">البلاغات</button>
-  <button type="button" class="nav-btn" id="admTab_team" onclick="switchAdminView('team')">الفريق والمواقع</button>
+  <button type="button" class="nav-btn" id="admTab_team" onclick="switchAdminView('team')">الفريق والزيارات</button>
   <button type="button" class="nav-btn" id="admTab_ai" onclick="switchAdminView('ai')">المساعد الذكي</button>
 </nav>
 </section>
@@ -164,6 +180,15 @@ small,.muted{color:#64748b;font-size:13px}
 <p id="myReqMsg"></p>
 <div id="myRequestsList"></div></div>
 
+<div class="card hidden" id="techCard_visitReports">
+  <h3>تقرير زيارة فرع — Fawry Plus</h3>
+  <div id="techVisitFormMount"></div>
+  <hr style="margin:16px 0;border:0;border-top:1px solid #e2e8f0">
+  <h4>تقارير زياراتي السابقة</h4>
+  <button type="button" class="secondary" onclick="loadVisitReports('technician')">تحديث تقاريري</button>
+  <div id="techVisitReportsList"></div>
+</div>
+
 <div class="card hidden" id="techCard_notifs"><h3>إشعاراتي</h3><div class="actions"><button class="primary" type="button" onclick="markAllNotificationsRead()">تعليم الكل كمقروء</button><button class="secondary" type="button" onclick="loadNotifications('technician')">تحديث الإشعارات</button></div><div id="techNotifList"></div></div>
 
 <div class="card hidden" id="techCard_location"><h3>مشاركة الموقع مع الإدارة</h3><p id="locationStatus" class="notice">مشاركة الموقع متوقفة.</p>
@@ -178,7 +203,7 @@ small,.muted{color:#64748b;font-size:13px}
 
 <nav class="bottom-nav tech-nav" id="techBottomNav">
   <button type="button" class="nav-btn active" id="techTab_tasks" onclick="switchTechView('tasks')">بلاغاتي</button>
-  <button type="button" class="nav-btn" id="techTab_ops" onclick="switchTechView('ops')">الإشعارات والموقع</button>
+  <button type="button" class="nav-btn" id="techTab_ops" onclick="switchTechView('ops')">زيارة فرع والموقع</button>
   <button type="button" class="nav-btn" id="techTab_profile" onclick="switchTechView('profile')">ملفي</button>
 </nav>
 </section>
@@ -196,6 +221,38 @@ function msg(id, text, type) { var el = $(id); if (el) { el.textContent = text; 
 function system(text, type) { msg("systemMessage", text, type || "notice"); }
 window.onerror = function (m, u, l) { system("خطأ (سطر " + l + "): " + m, "error"); };
 
+function renderVisitFormHtml(prefix) {
+  var today = new Date().toISOString().slice(0, 10);
+  var opts = function (items) { return items.map(function (i) { return '<option value="' + i + '">' + i + '</option>'; }).join(""); };
+  return '' +
+    '<input id="' + prefix + '_branch" placeholder="اسم فرع فوري بلس (مثال: فرع المطرية / فرع حلوان)">' +
+    '<input id="' + prefix + '_code" placeholder="كود الفرع (اختياري)">' +
+    '<div class="checklist-grid">' +
+      '<select id="' + prefix + '_type">' + opts(["زيارة معاينة واستلام", "صيانة دورية شاملة", "متابعة أعمال مقاول / تشطيب", "فحص عطل طارئ"]) + '</select>' +
+      '<input id="' + prefix + '_date" type="date" value="' + today + '">' +
+    '</div>' +
+    '<h4>تقييم بنود الفرع</h4>' +
+    '<div class="checklist-grid">' +
+      '<div><small>الكهرباء واللوحات والإضاءة</small><select id="' + prefix + '_elec">' + opts(["سليم", "يحتاج صيانة", "ملاحظات بسيطة", "خطر / عطل"]) + '</select></div>' +
+      '<div><small>التكييف والتهوية</small><select id="' + prefix + '_ac">' + opts(["سليم", "يحتاج صيانة", "عاطل", "غير متاح"]) + '</select></div>' +
+      '<div><small>السباكة والصرف</small><select id="' + prefix + '_plumb">' + opts(["سليم", "يحتاج صيانة", "ملاحظات بسيطة", "غير متاح"]) + '</select></div>' +
+      '<div><small>التشطيبات والزجاج والأرضيات</small><select id="' + prefix + '_civil">' + opts(["سليم", "ملاحظات تشطيب", "يحتاج إصلاح"]) + '</select></div>' +
+      '<div><small>الحريق والشبكات والأمان</small><select id="' + prefix + '_safety">' + opts(["سليم", "يحتاج مراجعة", "غير متاح"]) + '</select></div>' +
+      '<div><small>التقييم العام للفرع</small><select id="' + prefix + '_rating">' + opts(["ممتاز / جاهز", "مقبول مع ملاحظات", "يحتاج تدخل عاجل"]) + '</select></div>' +
+    '</div>' +
+    '<textarea id="' + prefix + '_findings" rows="3" placeholder="الملاحظات والفحص الفعلي داخل الفرع *"></textarea>' +
+    '<textarea id="' + prefix + '_actions" rows="2" placeholder="الأعمال التي تم تنفيذها أثناء الزيارة"></textarea>' +
+    '<textarea id="' + prefix + '_materials" rows="2" placeholder="الخامات أو قطع الغيار المطلوبة"></textarea>' +
+    '<textarea id="' + prefix + '_rec" rows="2" placeholder="التوصيات للمشرف أو الإدارة"></textarea>' +
+    '<button type="button" class="approve" id="' + prefix + '_saveBtn" onclick="saveVisitReport(\'' + prefix + '\')">حفظ تقرير الزيارة</button>' +
+    '<p id="' + prefix + '_msg"></p>';
+}
+
+function mountVisitForms() {
+  if ($("adminVisitFormMount")) $("adminVisitFormMount").innerHTML = renderVisitFormHtml("admVisit");
+  if ($("techVisitFormMount")) $("techVisitFormMount").innerHTML = renderVisitFormHtml("techVisit");
+}
+
 function showOnly(id) {
   ["login", "signup", "dashboard", "technicianInfo", "technicianDashboard"].forEach(function (s) {
     if ($(s)) $(s).classList.add("hidden");
@@ -209,30 +266,32 @@ function switchAdminView(view) {
   var map = {
     home: ["admCard_header", "admCard_notifs", "admCard_metrics"],
     requests: ["admCard_create", "admCard_list"],
-    team: ["admCard_adminRole", "admCard_techs", "admCard_locs"],
+    team: ["admCard_visitReports", "admCard_adminRole", "admCard_techs", "admCard_locs"],
     ai: ["admCard_ai"]
   };
-  var allCards = ["admCard_header", "admCard_notifs", "admCard_metrics", "admCard_create", "admCard_list", "admCard_adminRole", "admCard_techs", "admCard_locs", "admCard_ai"];
+  var allCards = ["admCard_header", "admCard_notifs", "admCard_metrics", "admCard_create", "admCard_list", "admCard_visitReports", "admCard_adminRole", "admCard_techs", "admCard_locs", "admCard_ai"];
   allCards.forEach(function (id) { if ($(id)) $(id).classList.add("hidden"); });
   (map[view] || map.home).forEach(function (id) { if ($(id)) $(id).classList.remove("hidden"); });
   ["home", "requests", "team", "ai"].forEach(function (k) {
     if ($("admTab_" + k)) $("admTab_" + k).classList.toggle("active", k === view);
   });
+  if (view === "team") loadVisitReports("admin");
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function switchTechView(view) {
   var map = {
     tasks: ["techCard_header", "techCard_tasks"],
-    ops: ["techCard_notifs", "techCard_location"],
+    ops: ["techCard_visitReports", "techCard_notifs", "techCard_location"],
     profile: ["techCard_profile"]
   };
-  var allCards = ["techCard_header", "techCard_tasks", "techCard_notifs", "techCard_location", "techCard_profile"];
+  var allCards = ["techCard_header", "techCard_tasks", "techCard_visitReports", "techCard_notifs", "techCard_location", "techCard_profile"];
   allCards.forEach(function (id) { if ($(id)) $(id).classList.add("hidden"); });
   (map[view] || map.tasks).forEach(function (id) { if ($(id)) $(id).classList.remove("hidden"); });
   ["tasks", "ops", "profile"].forEach(function (k) {
     if ($("techTab_" + k)) $("techTab_" + k).classList.toggle("active", k === view);
   });
+  if (view === "ops") { loadVisitReports("technician"); loadNotifications("technician"); }
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -251,6 +310,7 @@ function buildOptions() {
     pBox.innerHTML += '<label><input type="checkbox" name="profileSpecialty" value="' + s + '">' + s + '</label>';
     tSel.innerHTML += '<option value="' + s + '">' + s + '</option>';
   });
+  mountVisitForms();
 }
 
 function safeText(v) { return (v === null || v === undefined || v === "") ? "—" : String(v); }
@@ -476,8 +536,84 @@ async function reviewRequest(reqId, newStatus) {
   var res = await db.from("maintenance_requests").update({ status: newStatus, admin_review_notes: notes || null }).eq("id", reqId);
   if (res.error) return msg("reqAdminMsg", "خطأ: " + res.error.message, "error");
   msg("reqAdminMsg", newStatus === "مغلق" ? "تم اعتماد التقرير وإغلاق البلاغ نهائياً." : "تم إرجاع البلاغ للفني للاستكمال.", "success"); loadRequests();
-      }
-  function renderMetrics() {
+                                                                   }
+  async function saveVisitReport(prefix) {
+  var msgId = prefix + "_msg";
+  var branch = ($(prefix + "_branch").value || "").trim();
+  var findings = ($(prefix + "_findings").value || "").trim();
+  if (!branch || !findings) return msg(msgId, "اكتب اسم الفرع والملاحظات المرصودة أولاً.", "error");
+  var btn = $(prefix + "_saveBtn"); if (btn) btn.disabled = true;
+  msg(msgId, "جاري حفظ تقرير الزيارة...", "notice");
+  try {
+    var authorName = currentRole === "admin"
+      ? (currentUser && currentUser.email ? currentUser.email : "مشرف الإدارة")
+      : (currentTech && currentTech.full_name ? currentTech.full_name : "فني");
+    var payload = {
+      author_user_id: currentUser.id,
+      author_name: authorName,
+      author_role: currentRole === "admin" ? "admin" : "technician",
+      branch_name: branch,
+      branch_code: ($(prefix + "_code").value || "").trim() || null,
+      visit_type: $(prefix + "_type").value,
+      visit_date: $(prefix + "_date").value || new Date().toISOString().slice(0, 10),
+      electrical_status: $(prefix + "_elec").value,
+      ac_status: $(prefix + "_ac").value,
+      plumbing_status: $(prefix + "_plumb").value,
+      civil_finishing_status: $(prefix + "_civil").value,
+      safety_it_status: $(prefix + "_safety").value,
+      findings: findings,
+      actions_taken: ($(prefix + "_actions").value || "").trim() || null,
+      required_materials: ($(prefix + "_materials").value || "").trim() || null,
+      recommendations: ($(prefix + "_rec").value || "").trim() || null,
+      overall_rating: $(prefix + "_rating").value
+    };
+    var res = await db.from("branch_visit_reports").insert(payload);
+    if (res.error) throw res.error;
+    [prefix + "_branch", prefix + "_code", prefix + "_findings", prefix + "_actions", prefix + "_materials", prefix + "_rec"].forEach(function (id) { if ($(id)) $(id).value = ""; });
+    msg(msgId, "تم حفظ تقرير زيارة الفرع بنجاح.", "success");
+    loadVisitReports(currentRole);
+  } catch (e) {
+    msg(msgId, "خطأ: " + (e.message || e), "error");
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function loadVisitReports(role) {
+  var listId = role === "admin" ? "adminVisitReportsList" : "techVisitReportsList";
+  var box = $(listId); if (!box || !currentUser) return;
+  box.textContent = "جاري تحميل التقارير...";
+  var q = db.from("branch_visit_reports").select("*").order("created_at", { ascending: false }).limit(30);
+  if (role !== "admin") q = q.eq("author_user_id", currentUser.id);
+  var res = await q;
+  if (res.error) return (box.textContent = "خطأ: " + res.error.message);
+  var rows = res.data || [];
+  box.innerHTML = rows.length ? "" : "<p class='muted'>لا توجد تقارير زيارات مسجلة بعد.</p>";
+  rows.forEach(function (rep) {
+    var d = document.createElement("div"); d.className = "ticket";
+    d.innerHTML =
+      "<h4>تقرير زيارة — " + escHtml(rep.branch_name) + (rep.branch_code ? (" (" + escHtml(rep.branch_code) + ")") : "") + "</h4>" +
+      "<p><strong>النوع:</strong> " + escHtml(rep.visit_type) + " | <strong>التاريخ:</strong> " + escHtml(rep.visit_date) + " | <strong>التقييم العام:</strong> " + escHtml(rep.overall_rating) + "</p>" +
+      "<p><small>معد التقرير: " + escHtml(rep.author_name) + " (" + (rep.author_role === "admin" ? "إدارة / مشرف" : "فني") + ")</small></p>" +
+      "<div class='report-box'>" +
+        "<strong>فحص البنود:</strong>\n" +
+        "• الكهرباء: " + escHtml(rep.electrical_status) + " | التكييف: " + escHtml(rep.ac_status) + "\n" +
+        "• السباكة: " + escHtml(rep.plumbing_status) + " | التشطيبات: " + escHtml(rep.civil_finishing_status) + "\n" +
+        "• الحريق والشبكات والأمان: " + escHtml(rep.safety_it_status) + "\n\n" +
+        "<strong>الملاحظات:</strong>\n" + escHtml(rep.findings) +
+        (rep.actions_taken ? ("\n\n<strong>الأعمال المنفذة:</strong>\n" + escHtml(rep.actions_taken)) : "") +
+        (rep.required_materials ? ("\n\n<strong>الخامات المطلوبة:</strong>\n" + escHtml(rep.required_materials)) : "") +
+        (rep.recommendations ? ("\n\n<strong>التوصيات:</strong>\n" + escHtml(rep.recommendations)) : "") +
+      "</div>";
+    var printBtn = document.createElement("button");
+    printBtn.type = "button"; printBtn.className = "secondary"; printBtn.textContent = "طباعة / حفظ التقرير (PDF)";
+    printBtn.onclick = function () { window.print(); };
+    d.appendChild(printBtn);
+    box.appendChild(d);
+  });
+}
+
+function renderMetrics() {
   var urgent = adminRequests.filter(function (r) { return String(r.priority || "").indexOf("عاجلة") !== -1 && r.status !== "مغلق"; }).length;
   var pendingReview = adminRequests.filter(function (r) { return r.status === "بانتظار الاعتماد"; }).length;
   var open = adminRequests.filter(function (r) { return r.status !== "مغلق"; }).length;
@@ -486,7 +622,7 @@ async function reviewRequest(reqId, newStatus) {
   }).join("");
 }
 
-async function refreshAdminData() { await Promise.all([loadTechnicians(), loadRequests(), loadTechnicianLocations()]); }
+async function refreshAdminData() { await Promise.all([loadTechnicians(), loadRequests(), loadTechnicianLocations(), loadVisitReports("admin")]); }
 
 async function loadTechnicianLocations() {
   if (!$("technicianLocationsList")) return;

@@ -6,22 +6,38 @@
 <title>نظام إدارة الصيانة</title>
 <style>
 :root{--dark:#263238;--mid:#455a64;--blue:#1565c0;--green:#2e7d32;--red:#c62828;--orange:#ef6c00;--bg:#f1f3f5}
-*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:var(--bg);margin:0;color:#263238}
-header{background:var(--dark);color:#fff;padding:16px;text-align:center}header h2{margin:0 0 5px}
-main{max-width:980px;margin:18px auto;padding:12px}.card{background:#fff;padding:18px;margin:14px 0;border-radius:12px;box-shadow:0 2px 8px #0000000b}
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:var(--bg);margin:0;color:#263238}
+header{background:var(--dark);color:#fff;padding:16px;text-align:center}
+header h2{margin:0 0 5px}
+main{max-width:980px;margin:18px auto;padding:12px}
+.card{background:#fff;padding:18px;margin:14px 0;border-radius:12px;box-shadow:0 2px 8px #0000000b}
 input,select,textarea,button{width:100%;padding:12px;margin:7px 0;border-radius:7px;font-size:15px}
-input,select,textarea{border:1px solid #cfd8dc;background:#fff;color:#263238}button{background:var(--mid);color:#fff;border:0;cursor:pointer}
-button:disabled{opacity:.55;cursor:not-allowed}.secondary{background:#607d8b}.approve{background:var(--green)}.reject{background:var(--red)}.stop{background:var(--orange)}.ai{background:#3949ab}
-.hidden{display:none!important}.switch{text-align:center;color:var(--blue);cursor:pointer;padding:12px}
-.notice{background:#fff3cd;padding:12px;border-radius:8px;margin-top:12px}.success{background:#e8f5e9;padding:12px;border-radius:8px}.error{background:#ffebee;padding:12px;border-radius:8px}
-.status{padding:6px 10px;border-radius:6px;display:inline-block;background:#eceff1}.ticket{border:1px solid #ddd;border-radius:8px;padding:12px;margin:12px 0}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.specialties{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.specialties label{background:#f1f3f5;padding:9px;border-radius:7px}.specialties input{width:auto;margin:0 5px}
+input,select,textarea{border:1px solid #cfd8dc;background:#fff;color:#263238}
+button{background:var(--mid);color:#fff;border:0;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+.secondary{background:#607d8b}.approve{background:var(--green)}.reject{background:var(--red)}.stop{background:var(--orange)}.ai{background:#3949ab}
+.hidden{display:none!important}
+.switch{text-align:center;color:var(--blue);cursor:pointer;padding:12px}
+.notice{background:#fff3cd;padding:12px;border-radius:8px;margin-top:12px}
+.success{background:#e8f5e9;padding:12px;border-radius:8px;margin-top:12px}
+.error{background:#ffebee;padding:12px;border-radius:8px;margin-top:12px}
+.status{padding:6px 10px;border-radius:6px;display:inline-block;background:#eceff1}
+.ticket{border:1px solid #ddd;border-radius:8px;padding:12px;margin:12px 0}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.specialties{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.specialties label{background:#f1f3f5;padding:9px;border-radius:7px;display:flex;align-items:center}
+.specialties input{width:auto;margin:0 0 0 8px}
 .profile-photo{width:110px;height:110px;border-radius:50%;object-fit:cover;display:block;margin:10px auto;background:#eee}
-small{color:#607d8b}.muted{color:#607d8b;font-size:13px}.chat-log{max-height:420px;overflow:auto;border:1px solid #e0e0e0;border-radius:8px;padding:10px;background:#fafafa}
-.chat-msg{padding:10px;margin:8px 0;border-radius:9px;white-space:pre-wrap;line-height:1.6}.user-msg{background:#e3f2fd}.bot-msg{background:#eceff1}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.metric{background:#f5f7f8;padding:14px;border-radius:9px}
-@media(max-width:560px){main{padding:8px}.card{padding:14px}.specialties{grid-template-columns:1fr 1fr}}
+small{color:#607d8b}
+.muted{color:#607d8b;font-size:13px}
+.chat-log{max-height:420px;overflow:auto;border:1px solid #e0e0e0;border-radius:8px;padding:10px;background:#fafafa}
+.chat-msg{padding:10px;margin:8px 0;border-radius:9px;white-space:pre-wrap;line-height:1.6}
+.user-msg{background:#e3f2fd}
+.bot-msg{background:#eceff1}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.metric{background:#f5f7f8;padding:14px;border-radius:9px}
+@media(max-width:560px){main{padding:8px}.card{padding:14px}.actions{grid-template-columns:1fr}.specialties{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -33,44 +49,57 @@ small{color:#607d8b}.muted{color:#607d8b;font-size:13px}.chat-log{max-height:420
 <h3>تسجيل الدخول</h3>
 <input id="email" type="email" autocomplete="username" placeholder="البريد الإلكتروني">
 <input id="password" type="password" autocomplete="current-password" placeholder="كلمة المرور">
-<button id="loginBtn">دخول</button><button class="secondary" id="forgotBtn">نسيت كلمة المرور؟</button>
-<div class="switch" id="showSignup">ليس لديك حساب؟ إنشاء حساب فني جديد</div><p id="loginMsg"></p>
+<button id="loginBtn" type="button">دخول</button>
+<button class="secondary" id="forgotBtn" type="button">نسيت كلمة المرور؟</button>
+<div class="switch" id="showSignup">ليس لديك حساب؟ إنشاء حساب فني جديد</div>
+<p id="loginMsg"></p>
 </section>
 
 <section class="card hidden" id="signup">
 <h3>إنشاء حساب فني جديد</h3>
-<input id="fullName" placeholder="الاسم بالكامل"><input id="phone" type="tel" placeholder="رقم الموبايل">
-<input id="signupEmail" type="email" placeholder="البريد الإلكتروني"><input id="signupPassword" type="password" placeholder="كلمة المرور - 6 أحرف على الأقل">
-<h4>اختار تخصصاتك</h4><div class="specialties" id="signupSpecialties"></div>
-<button id="signupBtn">إنشاء الحساب</button><div class="switch" id="showLogin">لديك حساب بالفعل؟ تسجيل الدخول</div><p id="signupMsg"></p>
+<input id="fullName" placeholder="الاسم بالكامل">
+<input id="phone" type="tel" placeholder="رقم الموبايل">
+<input id="signupEmail" type="email" placeholder="البريد الإلكتروني">
+<input id="signupPassword" type="password" placeholder="كلمة المرور - 6 أحرف على الأقل">
+<h4>اختار تخصصاتك</h4>
+<div class="specialties" id="signupSpecialties"></div>
+<button id="signupBtn" type="button">إنشاء الحساب</button>
+<div class="switch" id="showLogin">لديك حساب بالفعل؟ تسجيل الدخول</div>
+<p id="signupMsg"></p>
 </section>
 
 <section id="dashboard" class="hidden">
-<div class="card"><h3>لوحة تحكم الإدارة</h3><p id="welcome"></p><button class="secondary" id="logoutBtn">تسجيل الخروج</button></div>
-<div class="card"><h3>ملخص الصيانة</h3><div class="grid" id="metrics"></div><button class="secondary" id="refreshAllBtn">تحديث البيانات</button></div>
+<div class="card"><h3>لوحة تحكم الإدارة</h3><p id="welcome"></p><button class="secondary" id="logoutBtn" type="button">تسجيل الخروج</button></div>
+<div class="card"><h3>ملخص الصيانة</h3><div class="grid" id="metrics"></div><button class="secondary" id="refreshAllBtn" type="button">تحديث البيانات</button></div>
 <div class="card"><h3>مساعد مدير الصيانة الذكي</h3><p class="muted">يساعدك في تحليل بيانات البلاغات والفنيين المتاحة لحساب الإدارة.</p>
 <div id="aiLog" class="chat-log"><div class="chat-msg bot-msg">أهلاً! اسألني عن الأعطال، الفروع، الأولويات أو ملخص الأداء. سأعتمد على البيانات التي يستطيع حساب الإدارة قراءتها.</div></div>
 <textarea id="aiQuestion" rows="3" placeholder="مثال: حلل الأعطال المتكررة وأهم الإجراءات المقترحة..."></textarea>
-<button class="ai" id="askAiBtn">اسأل مساعد الصيانة</button><p id="aiMsg" class="muted"></p></div>
-<div class="card"><h3>إدارة الفنيين</h3><button class="secondary" id="refreshTechBtn">تحديث الفنيين</button><div id="techniciansList"></div><p id="techMsg"></p></div>
+<button class="ai" id="askAiBtn" type="button">اسأل مساعد الصيانة</button><p id="aiMsg" class="muted"></p></div>
+<div class="card"><h3>إدارة الفنيين</h3><button class="secondary" id="refreshTechBtn" type="button">تحديث الفنيين</button><div id="techniciansList"></div><p id="techMsg"></p></div>
 <div class="card"><h3>إنشاء بلاغ صيانة</h3><input id="branch" placeholder="اسم الفرع"><select id="type"></select>
 <select id="priority"><option value="عادية">عادية</option><option value="متوسطة">متوسطة</option><option value="عاجلة">عاجلة</option></select>
-<textarea id="description" rows="4" placeholder="وصف العطل بالتفصيل"></textarea><button id="saveBtn">حفظ البلاغ</button><p id="saveMsg"></p></div>
-<div class="card"><h3>البلاغات المسجلة</h3><button class="secondary" id="refreshBtn">تحديث البلاغات</button><div id="requests"></div></div>
+<textarea id="description" rows="4" placeholder="وصف العطل بالتفصيل"></textarea><button id="saveBtn" type="button">حفظ البلاغ</button><p id="saveMsg"></p></div>
+<div class="card"><h3>البلاغات المسجلة</h3><button class="secondary" id="refreshBtn" type="button">تحديث البلاغات</button><div id="requests"></div></div>
 </section>
 
-<section class="card hidden" id="technicianInfo"><h3>حساب الفني</h3><p id="technicianName"></p><p id="technicianStatus"></p><div id="waitingNotice" class="notice">حسابك في انتظار موافقة الإدارة.</div><button id="techLogout">تسجيل الخروج</button></section>
+<section class="card hidden" id="technicianInfo">
+<h3>حساب الفني</h3>
+<p id="technicianName"></p>
+<p id="technicianStatus"></p>
+<div id="waitingNotice" class="notice">حسابك في انتظار موافقة الإدارة.</div>
+<button class="secondary" id="techLogout" type="button">تسجيل الخروج</button>
+</section>
 
 <section id="technicianDashboard" class="hidden">
-<div class="card"><h3>لوحة الفني</h3><p id="techWelcome"></p><p id="techSpecialty"></p><button class="secondary" id="techLogout2">تسجيل الخروج</button></div>
+<div class="card"><h3>لوحة الفني</h3><p id="techWelcome"></p><p id="techSpecialty"></p><button class="secondary" id="techLogout2" type="button">تسجيل الخروج</button></div>
 <div class="card"><h3>ملفي الشخصي</h3><img id="profilePreview" class="profile-photo" alt="صورة الفني">
-<label>صورة البروفايل</label><input id="profilePhoto" type="file" accept="image/*">
+<label for="profilePhoto">صورة البروفايل</label><input id="profilePhoto" type="file" accept="image/*">
 <input id="profileName" placeholder="الاسم بالكامل"><input id="profilePhone" placeholder="رقم الموبايل"><input id="profileUsername" placeholder="اسم المستخدم">
 <input id="profileAddress" placeholder="العنوان"><input id="profileCity" placeholder="المدينة"><input id="profileExperience" type="number" min="0" placeholder="سنوات الخبرة">
 <textarea id="profileBio" placeholder="نبذة عن خبراتك"></textarea><h4>التخصصات</h4><div class="specialties" id="profileSpecialties"></div>
-<button id="saveProfileBtn">حفظ الملف الشخصي</button><p id="profileMsg"></p></div>
+<button id="saveProfileBtn" type="button">حفظ الملف الشخصي</button><p id="profileMsg"></p></div>
 <div class="card"><h3>مشاركة الموقع مع الإدارة</h3><p id="locationStatus" class="notice">مشاركة الموقع متوقفة.</p>
-<button class="secondary" id="retryLocationBtn">بدء مشاركة الموقع</button><button class="stop" id="stopLocationBtn">إيقاف مشاركة الموقع</button></div>
+<button class="secondary" id="retryLocationBtn" type="button">بدء مشاركة الموقع</button><button class="stop" id="stopLocationBtn" type="button">إيقاف مشاركة الموقع</button></div>
 <div class="card"><h3>بلاغاتي</h3><p>عرض البلاغات المسندة والتقارير الفنية يحتاج ربط جداول التكليفات والتقارير الموجودة في قاعدة البيانات.</p></div>
 </section>
 </main>
@@ -79,156 +108,288 @@ small{color:#607d8b}.muted{color:#607d8b;font-size:13px}.chat-log{max-height:420
 <script>
 (function(){
 "use strict";
-const $=id=>document.getElementById(id);
-const SUPABASE_URL="https://jakozzeeomgfphezticw.supabase.co";
-const SUPABASE_KEY="sb_publishable_CbNZXmPEeN8Dzl7AC1RAbw_fB0Wty6e";
-const specialties=["كهرباء","سباكة","تكييف وتبريد","نقاشة ودهانات","نجارة","سيراميك وأرضيات","محارة وأعمال مدنية","زجاج وألوميتال","إنذار ومكافحة حريق","تيار خفيف وشبكات","مصاعد","ميكانيكا ومضخات","نظافة","أمن وسلامة","أخرى"];
-let db=null,currentUser=null,currentTech=null,locationWatchId=null,adminRequests=[],adminTechs=[];
 
-function msg(id,text,type){const el=$(id);if(el){el.textContent=text;el.className=type||"";}}
-function system(text,type="notice"){msg("systemMessage",text,type);}
-function showOnly(id){["login","signup","dashboard","technicianInfo","technicianDashboard"].forEach(x=>$(x).classList.add("hidden"));$(id).classList.remove("hidden");}
-function selected(group){return [...document.querySelectorAll('input[name="'+group+'"]:checked')].map(x=>x.value);}
-function setSelected(group,values){document.querySelectorAll('input[name="'+group+'"]').forEach(x=>x.checked=values.includes(x.value));}
-function buildOptions(){
- specialties.forEach(s=>{
-  const a=document.createElement("label"),b=document.createElement("input");b.type="checkbox";b.name="signupSpecialty";b.value=s;a.append(b,document.createTextNode(" "+s));$("signupSpecialties").append(a);
-  const c=document.createElement("label"),d=document.createElement("input");d.type="checkbox";d.name="profileSpecialty";d.value=s;c.append(d,document.createTextNode(" "+s));$("profileSpecialties").append(c);
-  const o=document.createElement("option");o.value=s;o.textContent=s;$("type").append(o);
- });
-}
-function stopLocation(){if(locationWatchId!==null&&navigator.geolocation)navigator.geolocation.clearWatch(locationWatchId);locationWatchId=null;}
-async function logout(){stopLocation();if(db)await db.auth.signOut();currentUser=null;currentTech=null;$("password").value="";showOnly("login");msg("loginMsg","تم تسجيل الخروج","success");}
-function safeText(value){return value===null||value===undefined||value===""?"—":String(value);}
-function addText(parent,tag,text,className){const el=document.createElement(tag);el.textContent=text;if(className)el.className=className;parent.append(el);return el;}
+const $ = id => document.getElementById(id);
+const SUPABASE_URL = "https://jakozzeeomgfphezticw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_CbNZXmPEeN8Dzl7AC1RAbw_fB0Wty6e";
+const DEFAULT_AVATAR = "https://placehold.co/110x110?text=Profile";
+const specialties = [
+  "كهرباء","سباكة","تكييف وتبريد","نقاشة ودهانات","نجارة","سيراميك وأرضيات",
+  "محارة وأعمال مدنية","زجاج وألوميتال","إنذار ومكافحة حريق","تيار خفيف وشبكات",
+  "مصاعد","ميكانيكا ومضخات","نظافة","أمن وسلامة","أخرى"
+];
 
-async function enterApp(user){
- currentUser=user;stopLocation();system("جاري التحقق من صلاحيات الحساب...");
- const {data:admin,error:adminError}=await db.rpc("current_user_is_admin");
- if(adminError){showOnly("login");msg("loginMsg","تعذر التحقق من الصلاحية: "+adminError.message,"error");return;}
- if(admin===true){showOnly("dashboard");$("welcome").textContent="مرحباً بالإدارة";await refreshAdminData();return;}
- const {data:tech,error}=await db.from("technicians").select("*").eq("auth_user_id",user.id).maybeSingle();
- if(error){showOnly("login");msg("loginMsg","تعذر قراءة بيانات الفني: "+error.message,"error");return;}
- if(!tech){showOnly("technicianInfo");$("technicianName").textContent="لم يتم العثور على بيانات الفني."; $("waitingNotice").textContent="يرجى التواصل مع الإدارة.";return;}
- currentTech=tech;$("technicianName").textContent="أهلاً "+safeText(tech.full_name);$("technicianStatus").textContent="التخصصات: "+safeText(tech.specialization);
- if(tech.approval_status!=="approved"){showOnly("technicianInfo");$("waitingNotice").textContent=tech.approval_status==="rejected"?"تم رفض طلب التسجيل. يرجى التواصل مع الإدارة.":"حسابك في انتظار موافقة الإدارة.";return;}
- if(tech.is_active!==true){showOnly("technicianInfo");$("waitingNotice").textContent="حسابك معتمد لكنه موقوف حالياً.";return;}
- showOnly("technicianDashboard");$("techWelcome").textContent="مرحباً "+safeText(tech.full_name);$("techSpecialty").textContent="التخصصات: "+safeText(tech.specialization);fillProfile(tech);
+let db = null;
+let currentUser = null;
+let currentTech = null;
+let locationWatchId = null;
+let adminRequests = [];
+let adminTechs = [];
+
+function msg(id, text, type = "") {
+  const el = $(id);
+  if (!el) return;
+  el.textContent = text;
+  el.className = type || "";
 }
-function fillProfile(t){
- $("profileName").value=t.full_name||"";$("profilePhone").value=t.phone||"";$("profileUsername").value=t.username||"";$("profileAddress").value=t.address||"";$("profileCity").value=t.city||"";$("profileExperience").value=t.years_experience??"";$("profileBio").value=t.bio||"";
- setSelected("profileSpecialty",(t.specialization||"").split(/[،,]/).map(x=>x.trim()).filter(Boolean));
- $("profilePreview").src=t.profile_photo_url||"https://placehold.co/110x110?text=Profile";
+
+function system(text, type = "notice") {
+  msg("systemMessage", text, type);
 }
-async function loadTechnicians(){
- $("techniciansList").textContent="جاري تحميل الفنيين...";
- const {data,error}=await db.from("technicians").select("id,full_name,phone,specialization,is_active,approval_status,created_at").order("created_at",{ascending:false});
- if(error){$("techniciansList").textContent="تعذر تحميل الفنيين: "+error.message;return;}
- adminTechs=data||[];$("techniciansList").replaceChildren();
- if(!adminTechs.length){$("techniciansList").textContent="لا يوجد فنيون مسجلون.";return;}
- adminTechs.forEach(t=>{
-  const box=document.createElement("div");box.className="ticket";addText(box,"h3",t.full_name||"فني");addText(box,"p","الموبايل: "+safeText(t.phone));addText(box,"p","التخصص: "+safeText(t.specialization));addText(box,"p","الحالة: "+safeText(t.approval_status),"status");
-  const actions=document.createElement("div");actions.className="actions";
-  if(t.approval_status!=="approved"){const a=document.createElement("button");a.className="approve";a.textContent="اعتماد وتفعيل";a.onclick=()=>updateTechnician(t.id,"approved",true);actions.append(a);}
-  else{const a=document.createElement("button");a.className="stop";a.textContent=t.is_active?"إيقاف الفني":"إعادة تفعيله";a.onclick=()=>updateTechnician(t.id,"approved",!t.is_active);actions.append(a);}
-  if(t.approval_status!=="rejected"){const r=document.createElement("button");r.className="reject";r.textContent="رفض الطلب";r.onclick=()=>{if(confirm("هل أنت متأكد من رفض الطلب؟"))updateTechnician(t.id,"rejected",false);};actions.append(r);}
-  box.append(actions);$("techniciansList").append(box);
- });
+
+function showOnly(id) {
+  ["login","signup","dashboard","technicianInfo","technicianDashboard"].forEach(x => {
+    const el = $(x);
+    if (el) el.classList.add("hidden");
+  });
+  const target = $(id);
+  if (target) target.classList.remove("hidden");
 }
-async function updateTechnician(id,status,active){
- msg("techMsg","جاري تحديث بيانات الفني...","notice");
- const {error}=await db.from("technicians").update({approval_status:status,is_active:active}).eq("id",id);
- if(error){msg("techMsg","تعذر التحديث: "+error.message,"error");return;}
- msg("techMsg","تم تحديث حالة الفني.","success");await loadTechnicians();
+
+function selected(group) {
+  return [...document.querySelectorAll('input[name="' + group + '"]:checked')].map(x => x.value);
 }
-async function loadRequests(){
- $("requests").textContent="جاري تحميل البلاغات...";
- const {data,error}=await db.from("maintenance_requests").select("*").order("created_at",{ascending:false}).limit(100);
- if(error){$("requests").textContent="تعذر تحميل البلاغات: "+error.message;return;}
- adminRequests=data||[];$("requests").replaceChildren();
- if(!adminRequests.length){$("requests").textContent="لا توجد بلاغات مسجلة.";return;}
- adminRequests.forEach(r=>{
-  const box=document.createElement("div");box.className="ticket";
-  addText(box,"h3","فرع: "+safeText(r.branch_name));
-  addText(box,"p","نوع العطل: "+safeText(r.problem_type)+" | الأولوية: "+safeText(r.priority));
-  addText(box,"p","الوصف: "+safeText(r.description));
-  addText(box,"p","الحالة: "+safeText(r.status||r.request_status||"غير محددة"));
-  addText(box,"small","تاريخ التسجيل: "+(r.created_at?new Date(r.created_at).toLocaleString("ar-EG"):"—"));
-  $("requests").append(box);
- });
+
+function setSelected(group, values) {
+  const list = Array.isArray(values) ? values : [];
+  document.querySelectorAll('input[name="' + group + '"]').forEach(x => {
+    x.checked = list.includes(x.value);
+  });
 }
-function renderMetrics(){
- const urgent=adminRequests.filter(r=>String(r.priority||"").includes("عاجلة")).length;
- const open=adminRequests.filter(r=>!["مكتمل","مغلقة","تم الحل","closed","completed"].includes(String(r.status||r.request_status||"").toLowerCase())).length;
- const items=[["إجمالي البلاغات",adminRequests.length],["بلاغات عاجلة",urgent],["الفنيون المسجلون",adminTechs.length],["بلاغات تحتاج متابعة تقريباً",open]];
- $("metrics").replaceChildren();items.forEach(([k,v])=>{const d=document.createElement("div");d.className="metric";addText(d,"div",k,"muted");addText(d,"h2",String(v));$("metrics").append(d);});
+
+function buildOptions() {
+  const signupBox = $("signupSpecialties");
+  const profileBox = $("profileSpecialties");
+  const typeSelect = $("type");
+  if (!signupBox || !profileBox || !typeSelect) return;
+
+  signupBox.replaceChildren();
+  profileBox.replaceChildren();
+  typeSelect.replaceChildren();
+
+  specialties.forEach(s => {
+    const a = document.createElement("label");
+    const b = document.createElement("input");
+    b.type = "checkbox";
+    b.name = "signupSpecialty";
+    b.value = s;
+    a.append(b, document.createTextNode(s));
+    signupBox.append(a);
+
+    const c = document.createElement("label");
+    const d = document.createElement("input");
+    d.type = "checkbox";
+    d.name = "profileSpecialty";
+    d.value = s;
+    c.append(d, document.createTextNode(s));
+    profileBox.append(c);
+
+    const o = document.createElement("option");
+    o.value = s;
+    o.textContent = s;
+    typeSelect.append(o);
+  });
 }
-async function refreshAdminData(){await Promise.all([loadTechnicians(),loadRequests()]);renderMetrics();}
-async function createRequest(){
- if(!currentUser)return;
- const branch=$("branch").value.trim(),description=$("description").value.trim();
- if(!branch||!description){msg("saveMsg","اكتب اسم الفرع ووصف العطل.","error");return;}
- $("saveBtn").disabled=true;msg("saveMsg","جاري حفظ البلاغ...","notice");
- try{
-  const payload={branch_name:branch,problem_type:$("type").value,priority:$("priority").value,description:description};
-  const {error}=await db.from("maintenance_requests").insert(payload);
-  if(error)throw error;
-  $("branch").value="";$("description").value="";msg("saveMsg","تم حفظ البلاغ بنجاح.","success");await loadRequests();renderMetrics();
- }catch(e){msg("saveMsg","تعذر حفظ البلاغ: "+e.message,"error");}
- finally{$("saveBtn").disabled=false;}
-}
-function addChat(role,text){const d=document.createElement("div");d.className="chat-msg "+(role==="user"?"user-msg":"bot-msg");d.textContent=text;$("aiLog").append(d);$("aiLog").scrollTop=$("aiLog").scrollHeight;}
-async function askAI(){
- const question=$("aiQuestion").value.trim();if(!question){msg("aiMsg","اكتب سؤالك الأول.","error");return;}
- $("askAiBtn").disabled=true;msg("aiMsg","جاري تحليل البيانات والرد...","notice");addChat("user",question);
- try{
-  // Fetch current permitted data. Only the admin's RLS permissions determine what can be read.
-  const [reqResult,techResult]=await Promise.all([
-   db.from("maintenance_requests").select("*").order("created_at",{ascending:false}).limit(100),
-   db.from("technicians").select("full_name,specialization,approval_status,is_active,created_at").limit(100)
-  ]);
-  if(reqResult.error)throw new Error("تعذر قراءة البلاغات: "+reqResult.error.message);
-  if(techResult.error)throw new Error("تعذر قراءة الفنيين: "+techResult.error.message);
-  const compactRequests=(reqResult.data||[]).map(r=>({
-   branch:r.branch_name,type:r.problem_type,priority:r.priority,description:r.description,
-   status:r.status||r.request_status||null,created_at:r.created_at||null
-  }));
-  const compactTechs=(techResult.data||[]).map(t=>({
-   name:t.full_name,specialty:t.specialization,approval_status:t.approval_status,is_active:t.is_active
-  }));
-  const {data,error}=await db.functions.invoke("ai-assistant",{body:{
-   message:question,
-   history:[],
-   context:{maintenance_requests:compactRequests,technicians:compactTechs}
-  }});
-  if(error)throw error;
-  const reply=data?.reply||data?.error||"لم يصل رد من المساعد.";
-  addChat("assistant",reply);msg("aiMsg","تم الرد.","success");$("aiQuestion").value="";
- }catch(e){addChat("assistant","حصلت مشكلة: "+(e.message||String(e)));msg("aiMsg","تعذر الاتصال بالمساعد: "+(e.message||String(e)),"error");}
- finally{$("askAiBtn").disabled=false;}
-}
-async function saveProfile(){
- if(!currentUser||!currentTech)return;
- const name=$("profileName").value.trim(),phone=$("profilePhone").value.trim(),username=$("profileUsername").value.trim().toLowerCase(),chosen=selected("profileSpecialty");
- if(!name||!phone||!chosen.length){msg("profileMsg","الاسم والموبايل وتخصص واحد على الأقل مطلوبين.","error");return;}
- if(username&&!/^[a-z0-9_]{3,20}$/.test(username)){msg("profileMsg","اسم المستخدم يجب أن يكون 3 إلى 20 حرفاً إنجليزياً أو رقماً أو _.","error");return;}
- $("saveProfileBtn").disabled=true;msg("profileMsg","جاري حفظ البيانات...","notice");
- try{
-  let photoUrl=currentTech.profile_photo_url||null;const file=$("profilePhoto").files[0];
-  if(file){
-   if(!file.type.startsWith("image/")||file.size>5*1024*1024)throw new Error("الصورة يجب أن تكون صورة صحيحة وأقل من 5 ميجابايت.");
-   const ext=(file.name.split(".").pop()||"jpg").toLowerCase(),path=currentUser.id+"/"+Date.now()+"."+ext;
-   const {error:upErr}=await db.storage.from("technician-profiles").upload(path,file,{upsert:true,contentType:file.type});if(upErr)throw upErr;
-   photoUrl=db.storage.from("technician-profiles").getPublicUrl(path).data.publicUrl;
+
+function stopLocation() {
+  if (locationWatchId !== null && navigator.geolocation) {
+    navigator.geolocation.clearWatch(locationWatchId);
   }
-  const payload={full_name:name,phone,username,address:$("profileAddress").value.trim(),city:$("profileCity").value.trim(),bio:$("profileBio").value.trim(),years_experience:Number($("profileExperience").value||0),specialization:chosen.join("، "),profile_photo_url:photoUrl};
-  const {data,error}=await db.rpc("update_my_technician_profile",{p_data:payload});if(error)throw error;if(data!==true)throw new Error("لم يتم العثور على سجل الفني.");
-  currentTech={...currentTech,...payload};$("techWelcome").textContent="مرحباً "+name;$("techSpecialty").textContent="التخصصات: "+payload.specialization;$("profilePhoto").value="";msg("profileMsg","تم حفظ الملف الشخصي بنجاح.","success");
- }catch(e){msg("profileMsg","تعذر حفظ البيانات: "+e.message,"error");}finally{$("saveProfileBtn").disabled=false;}
+  locationWatchId = null;
+  msg("locationStatus", "مشاركة الموقع متوقفة.", "notice");
 }
-function startLocation(){
- if(!currentUser||!currentTech||locationWatchId!==null)return;
- if(!navigator.geolocation){msg("locationStatus","المتصفح لا يدعم تحديد الموقع.","error");return;}
- msg("locationStatus","في انتظار إذن الموقع...","notice");
- locationWatchId=navigator.geolocation.watchPosition(async p=>{
-  try{const {error}=await db.from("technician_locations").upsert({auth_user_id:currentUser.id,latitude:p.coords.latitude,long
+
+async function logout() {
+  stopLocation();
+  try {
+    if (db) await db.auth.signOut();
+  } catch (_) {}
+  currentUser = null;
+  currentTech = null;
+  if ($("password")) $("password").value = "";
+  showOnly("login");
+  system("تم تسجيل الخروج بنجاح.", "success");
+  msg("loginMsg", "تم تسجيل الخروج.", "success");
+}
+
+function safeText(value) {
+  return value === null || value === undefined || value === "" ? "—" : String(value);
+}
+
+function addText(parent, tag, text, className) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  if (className) el.className = className;
+  parent.append(el);
+  return el;
+}
+
+async function handleLogin() {
+  if (!db) {
+    msg("loginMsg", "تعذر الاتصال بقاعدة البيانات.", "error");
+    return;
+  }
+  const email = ($("email")?.value || "").trim();
+  const password = $("password")?.value || "";
+  if (!email || !password) {
+    msg("loginMsg", "يرجى إدخال البريد الإلكتروني وكلمة المرور.", "error");
+    return;
+  }
+
+  $("loginBtn").disabled = true;
+  msg("loginMsg", "جاري تسجيل الدخول...", "notice");
+  try {
+    const { data, error } = await db.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    if (data?.user) {
+      await enterApp(data.user);
+      msg("loginMsg", "", "");
+    }
+  } catch (e) {
+    msg("loginMsg", "فشل تسجيل الدخول: " + (e.message || String(e)), "error");
+  } finally {
+    $("loginBtn").disabled = false;
+  }
+}
+
+async function handleForgotPassword() {
+  if (!db) {
+    msg("loginMsg", "تعذر الاتصال بقاعدة البيانات.", "error");
+    return;
+  }
+  const email = ($("email")?.value || "").trim();
+  if (!email) {
+    msg("loginMsg", "اكتب البريد الإلكتروني أولاً لإرسال رابط استعادة كلمة المرور.", "error");
+    return;
+  }
+  $("forgotBtn").disabled = true;
+  msg("loginMsg", "جاري إرسال رابط الاستعادة...", "notice");
+  try {
+    const { error } = await db.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.href
+    });
+    if (error) throw error;
+    msg("loginMsg", "تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني.", "success");
+  } catch (e) {
+    msg("loginMsg", "تعذر إرسال الرابط: " + (e.message || String(e)), "error");
+  } finally {
+    $("forgotBtn").disabled = false;
+  }
+}
+
+async function handleSignup() {
+  if (!db) {
+    msg("signupMsg", "تعذر الاتصال بقاعدة البيانات.", "error");
+    return;
+  }
+  const fullName = ($("fullName")?.value || "").trim();
+  const phone = ($("phone")?.value || "").trim();
+  const email = ($("signupEmail")?.value || "").trim();
+  const password = $("signupPassword")?.value || "";
+  const chosen = selected("signupSpecialty");
+
+  if (!fullName || !phone || !email || !password) {
+    msg("signupMsg", "يرجى تعبئة جميع الحقول المطلوبة.", "error");
+    return;
+  }
+  if (password.length < 6) {
+    msg("signupMsg", "كلمة المرور يجب أن تكون 6 أحرف على الأقل.", "error");
+    return;
+  }
+  if (!chosen.length) {
+    msg("signupMsg", "يرجى اختيار تخصص واحد على الأقل.", "error");
+    return;
+  }
+
+  $("signupBtn").disabled = true;
+  msg("signupMsg", "جاري إنشاء الحساب...", "notice");
+  try {
+    const { data, error } = await db.auth.signUp({ email, password });
+    if (error) throw error;
+
+    const authUserId = data?.user?.id;
+    if (!authUserId) {
+      msg("signupMsg", "تم إنشاء الحساب. يرجى تأكيد البريد الإلكتروني ثم تسجيل الدخول.", "success");
+      return;
+    }
+
+    const { error: techErr } = await db.from("technicians").insert({
+      auth_user_id: authUserId,
+      full_name: fullName,
+      phone: phone,
+      specialization: chosen.join("، "),
+      approval_status: "pending",
+      is_active: false
+    });
+    if (techErr) throw techErr;
+
+    msg("signupMsg", "تم إنشاء حساب الفني بنجاح وهو الآن بانتظار موافقة الإدارة.", "success");
+    $("fullName").value = "";
+    $("phone").value = "";
+    $("signupEmail").value = "";
+    $("signupPassword").value = "";
+    setSelected("signupSpecialty", []);
+
+    if (data?.session) {
+      await enterApp(data.user);
+    }
+  } catch (e) {
+    msg("signupMsg", "تعذر إنشاء الحساب: " + (e.message || String(e)), "error");
+  } finally {
+    $("signupBtn").disabled = false;
+  }
+}
+
+async function enterApp(user) {
+  currentUser = user;
+  stopLocation();
+  system("جاري التحقق من صلاحيات الحساب...", "notice");
+
+  const { data: admin, error: adminError } = await db.rpc("current_user_is_admin");
+  if (adminError) {
+    showOnly("login");
+    system("تعذر التحقق من الصلاحيات.", "error");
+    msg("loginMsg", "تعذر التحقق من الصلاحية: " + adminError.message, "error");
+    return;
+  }
+
+  if (admin === true) {
+    showOnly("dashboard");
+    system("تم تسجيل الدخول بحساب الإدارة.", "success");
+    $("welcome").textContent = "مرحباً بالإدارة — " + safeText(user.email);
+    await refreshAdminData();
+    return;
+  }
+
+  const { data: tech, error } = await db
+    .from("technicians")
+    .select("*")
+    .eq("auth_user_id", user.id)
+    .maybeSingle();
+
+  if (error) {
+    showOnly("login");
+    system("تعذر قراءة بيانات الفني.", "error");
+    msg("loginMsg", "تعذر قراءة بيانات الفني: " + error.message, "error");
+    return;
+  }
+
+  if (!tech) {
+    showOnly("technicianInfo");
+    system("حساب غير مرتبط بملف فني.", "notice");
+    $("technicianName").textContent = "لم يتم العثور على بيانات الفني.";
+    $("technicianStatus").textContent = "";
+    $("waitingNotice").textContent = "يرجى التواصل مع الإدارة.";
+    return;
+  }
+
+  currentTech = tech;
+  $("technicianName").textContent = "أهلاً " + safeText(tech.full_name);
+  $("technicianStatus").textContent = "التخصصات: " + safeText(tech.specialization);
+
+  if (tech.approval_status !== "approved") {
+    showOnly("technicianInfo");
+    system("حساب الفني بانتظار المراجعة.", "notice");
+    $("waitingNotice").textContent = tech.approval_status === "rejected"
+      ? "تم رفض طلب التسجيل. يرجى التواصل مع الإدارة."
+ 

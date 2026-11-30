@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{
+  :root{
   --fawry-yellow:#FFD300;
   --fawry-blue:#006F99;
   --fawry-dark:#0b1f33;
@@ -28,12 +28,8 @@ body{font-family:'Cairo',sans-serif;background:var(--bg);margin:0;padding-bottom
 .brand{display:flex;align-items:center;gap:10px}
 .brand-badge{width:40px;height:40px;border-radius:12px;background:var(--fawry-yellow);color:var(--fawry-dark);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;box-shadow:0 3px 10px rgba(255,211,0,.35)}
 .brand-title{font-weight:800;font-size:17px;line-height:1.1}
-.brand-sub{font-size:11px;color:var(--fawry-yellow);font-weight:700}
-.header-actions{display:flex;align-items:center;gap:8px}
-.icon-btn{width:auto;margin:0;padding:8px 11px;border-radius:11px;background:rgba(255,255,255,.14);color:#fff;font-size:14px;position:relative}
-.icon-btn:hover{background:rgba(255,255,255,.24)}
-.dot-badge{position:absolute;top:-5px;right:-5px;background:var(--red);color:#fff;font-size:10px;font-weight:800;min-width:19px;height:19px;padding:0 4px;border-radius:999px;display:flex;align-items:center;justify-content:center}
-main{max-width:940px;margin:14px auto;padding:0 12px}
+.brand-sub{font-
+           main{max-width:940px;margin:14px auto;padding:0 12px}
 .page-card{background:var(--card);padding:18px;border-radius:18px;box-shadow:0 6px 24px rgba(15,23,42,.05);border:1px solid var(--line)}
 .page-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .page-top h3{margin:0;font-size:18px;font-weight:800}
@@ -60,7 +56,7 @@ button:disabled{opacity:.55}
 .specialties{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .specialties label{background:#f8fafc;border:1px solid var(--line);padding:9px;border-radius:10px;display:flex;align-items:center;font-size:13px}
 .specialties input{width:auto;margin:0 0 0 8px}
-.profile-photo{width:104px;height:104px;border-radius:50%;object-fit:cover;display:block;margin:10px auto;background:#e2e8f0;border:3px solid var(--fawry-yellow)}
+  .profile-photo{width:104px;height:104px;border-radius:50%;object-fit:cover;display:block;margin:10px auto;background:#e2e8f0;border:3px solid var(--fawry-yellow)}
 .media-box{background:#f8fafc;border:1px dashed #94a3b8;border-radius:12px;padding:11px;margin:8px 0}
 .media-thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:8px}
 .media-thumbs img{width:100%;height:88px;object-fit:cover;border-radius:9px;border:1px solid #cbd5e1}
@@ -171,8 +167,7 @@ small,.muted{color:var(--muted);font-size:13px}
       <button type="button" class="menu-btn secondary" onclick="openAdminPage('notifs')">🔔 الإشعارات</button>
     </div>
   </div>
-
-  <div class="page-card hidden" id="admPage_create">
+    <div class="page-card hidden" id="admPage_create">
     <div class="page-top"><h3>إنشاء بلاغ</h3><button type="button" class="back-btn" onclick="openAdminPage('home')">← الرئيسية</button></div>
     <input id="branch" placeholder="اسم الفرع *">
     <div id="reqGeoMount"></div>
@@ -244,8 +239,7 @@ small,.muted{color:var(--muted);font-size:13px}
     <h4>بلاغات وتقارير الفرع</h4>
     <div id="branchDetailRecords"></div>
   </div>
-
-  <div class="page-card hidden" id="admPage_team">
+    <div class="page-card hidden" id="admPage_team">
     <div class="page-top"><h3>الفنيون والمواقع</h3><button type="button" class="back-btn" onclick="openAdminPage('home')">← الرئيسية</button></div>
     <h4>ترقية مسؤول إداري</h4>
     <input id="newAdminEmail" type="email" placeholder="البريد الإلكتروني">
@@ -279,8 +273,7 @@ small,.muted{color:var(--muted);font-size:13px}
   </div>
 
   <div class="page-card hidden" id="admPage_notifs">
-    <div class="page-top"><h3>الإشعارات</h3><button type="button" class="back
-                           <button type="button" class="back-btn" onclick="openAdminPage('home')">← الرئيسية</button></div>
+    <div class="page-top"><h3>الإشعارات</h3><button type="button" class="back-btn" onclick="openAdminPage('home')">← الرئيسية</button></div>
     <div class="actions">
       <button class="primary" type="button" onclick="markAllNotificationsRead()">قراءة الكل</button>
       <button class="secondary" type="button" onclick="loadNotifications('admin')">تحديث</button>
@@ -295,7 +288,7 @@ small,.muted{color:var(--muted);font-size:13px}
     <button type="button" class="nav-btn" id="admNav_ai" onclick="openAdminPage('ai')">التقييم</button>
   </nav>
 </section>
-  <section class="page-card hidden" id="technicianInfo">
+<section class="page-card hidden" id="technicianInfo">
   <div class="page-top"><h3>حساب فني</h3><button class="back-btn" type="button" onclick="logout()">خروج</button></div>
   <p id="technicianName"></p><p id="technicianStatus"></p>
   <div id="waitingNotice" class="notice">الحساب قيد المراجعة.</div>
@@ -381,7 +374,7 @@ var EGYPT_GOVS = {
   "بورسعيد": ["حي الشرق","حي العرب","حي المناخ","حي الزهور","بورفؤاد","الضواحي"],
   "الإسماعيلية": ["الإسماعيلية","فايد","القنطرة شرق","القنطرة غرب","التل الكبير","أبو صوير"],
   "السويس": ["حي السويس","الأربعين","الجناين","عتاقة","فيصل"],
-  "شمال سيناء": ["العريش","الشيخ زويد","رفح","بئر العبد","الحسنة","نخل"],
+    "شمال سيناء": ["العريش","الشيخ زويد","رفح","بئر العبد","الحسنة","نخل"],
   "جنوب سيناء": ["شرم الشيخ","دهب","طور سيناء","نويبع","سانت كاترين","رأس سدر"],
   "الفيوم": ["الفيوم","الفيوم الجديدة","إطسا","سنورس","طامية","يوسف الصديق"],
   "بني سويف": ["بني سويف","بني سويف الجديدة","ناصر","إهناسيا","ببا","سمسطا","الفشن","الواسطى"],
@@ -395,7 +388,6 @@ var EGYPT_GOVS = {
   "الوادي الجديد": ["الخارجة","الداخلة","الفرافرة","باريس","بلاط"],
   "مطروح": ["مرسى مطروح","العلمين","العلمين الجديدة","الحمام","الضبعة","السلوم","سيوة"]
 };
-  };
 var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 var currentUser = null, currentProfile = null, isAdmin = false, watchId = null;
 var allRequests = [], allTechnicians = [], allVisitReports = [], currentBranchAlbumName = "";
@@ -451,16 +443,6 @@ function getGeoValue(prefix){
   return { governorate: gov, area: area, combined: [gov, area].filter(Boolean).join(" - ") };
 }
 
-function setGeoValue(prefix, gov, area){
-  if($(prefix + "_gov")) $(prefix + "_gov").value = gov || "";
-  populateAreaSelect(prefix + "_areaSelect", gov || "", false);
-  if($(prefix + "_areaCustom")) $(prefix + "_areaCustom").value = area || "";
-  if($(prefix + "_areaSelect") && area){
-    var match = Array.from($(prefix + "_areaSelect").options).some(function(o){ return o.value === area; });
-    if(match) $(prefix + "_areaSelect").value = area;
-  }
-}
-
 function onFilterGovChange(kind){
   var gov = $(kind + "GovFilter") ? $(kind + "GovFilter").value : "all";
   populateAreaSelect(kind + "AreaFilter", gov === "all" ? "" : gov, true);
@@ -478,9 +460,8 @@ function initAllGeoControls(){
     populateGovSelect(k + "GovFilter", true);
     populateAreaSelect(k + "AreaFilter", "", true);
   });
-}
-
-function initMediaWidget(key, labelText){
+    }
+  function initMediaWidget(key, labelText){
   mediaStates[key] = { files:[], voiceBlob:null, recorder:null, chunks:[], recording:false };
   return '<div class="media-box"><small><strong>' + escapeHtml(labelText) + '</strong></small>' +
     '<input type="file" accept="image/*" multiple onchange="handleMediaFiles(\'' + key + '\', this.files)">' +
@@ -570,9 +551,8 @@ function renderAttachmentsHtml(text){
   if(imgs.length){ out += '<div class="media-thumbs">'; imgs.forEach(function(u){ out += '<a href="' + escapeHtml(u) + '" target="_blank"><img src="' + escapeHtml(u) + '" alt="صورة"></a>'; }); out += '</div>'; }
   audios.forEach(function(au){ out += '<audio controls src="' + escapeHtml(au) + '"></audio>'; });
   return out;
-}
-
-function toggleSettingsDrawer(){
+  }
+  function toggleSettingsDrawer(){
   var d = $("settingsDrawer"); if(!d) return;
   d.classList.toggle("hidden");
   if(!d.classList.contains("hidden")) syncDrawerInfo();
@@ -698,8 +678,7 @@ async function handleSignup(){
     var p = await sb.from("technician_profiles").upsert({ id:user.id, full_name:fullName, phone:phone, specialty:chosen.join("، "), specialties:chosen, status:"pending" });
     if(p.error){ $("signupBtn").disabled = false; $("signupBtn").textContent = "إنشاء الحساب"; setMsg("signupMsg", p.error.message, "error"); return; }
   }
-  $("signupBtn").disabled = false; $("signupBtn").textContent
-    $("signupBtn").textContent = "إنشاء الحساب";
+  $("signupBtn").disabled = false; $("signupBtn").textContent = "إنشاء الحساب";
   setMsg("signupMsg", "تم إنشاء الحساب وهو قيد المراجعة.", "success");
 }
 
@@ -855,9 +834,8 @@ async function approveClose(id){
   if(r && r.assigned_to) await addNotification(r.assigned_to, "اعتماد بلاغ", "تم اعتماد وإغلاق البلاغ رقم #" + id, "request", id);
   setMsg("reqAdminMsg", "تم اعتماد وإغلاق البلاغ.", "success");
   await loadDashboard();
-}
-
-async function loadMyRequests(){
+  }
+  async function loadMyRequests(){
   setMsg("myReqMsg", "");
   var res = await sb.from("maintenance_requests").select("*").eq("assigned_to", currentUser.id).order("created_at", { ascending:false });
   if(res.error){ setMsg("myReqMsg", res.error.message, "error"); return; }
@@ -939,9 +917,7 @@ async function submitVisitReport(prefix){
   }catch(err){ setMsg(msgId, err.message, "error"); }
   if($(btnId)){ $(btnId).disabled = false; $(btnId).textContent = "حفظ تقرير الزيارة"; }
   }
-  }
-
-async function loadVisitReports(role){
+  async function loadVisitReports(role){
   var q = sb.from("branch_visit_reports").select("*").order("created_at", { ascending:false });
   if(role !== "admin") q = q.eq("created_by", currentUser.id);
   var res = await q;
@@ -1017,9 +993,8 @@ function renderBranchesDirectory(){
       '<button type="button" class="primary" onclick="openBranchDetail(\'' + escapeHtml(b.name) + '\')">فتح صفحة الفرع والألبوم</button>' +
       '</div>';
   }).join("");
-}
-
-function extractMediaFromText(text, sourceLabel, dateVal){
+  }
+  function extractMediaFromText(text, sourceLabel, dateVal){
   var out = [];
   String(text || "").split(/\r?\n/).forEach(function(line){
     var t = line.trim();
@@ -1121,7 +1096,36 @@ async function loadTechnicians(){
     var specs = Array.isArray(t.specialties) && t.specialties.length ? t.specialties.join("، ") : (t.specialty || "");
     return '<div class="ticket">' +
       '<img src="' + escapeHtml(t.photo_url || DEFAULT_AVATAR) + '" class="profile-photo" alt="صورة">' +
-      '<strong>' + escapeHtml(t.full_name || "بدون اسم") + '</strong> <span class="status">' + escapeHtml(t.status || "pending") + '</span>'
+      '<strong>' + escapeHtml(t.full_name || "بدون اسم") + '</strong> <span class="status">' + escapeHtml(t.status || "pending") + '</span>' +
+      '<p><b>الموبايل:</b> ' + escapeHtml(t.phone || "") + '</p>' +
+      '<p><b>التخصصات:</b> ' + escapeHtml(specs) + '</p>' +
+      '<p><b>المدينة:</b> ' + escapeHtml(t.city || "") + ' | <b>الخبرة:</b> ' + escapeHtml(t.experience_years || 0) + ' سنة</p>' +
+      '<p>' + escapeHtml(t.bio || "") + '</p>' +
+      '<div class="actions">' +
+      '<button class="approve" type="button" onclick="setTechStatus(\'' + t.id + '\',\'approved\')">اعتماد</button>' +
+      '<button class="reject" type="button" onclick="setTechStatus(\'' + t.id + '\',\'rejected\')">رفض</button>' +
+      '</div></div>';
+  }).join("");
+}
+
+async function setTechStatus(id, status){
+  var up = await sb.from("technician_profiles").update({ status:status }).eq("id", id);
+  if(up.error){ setMsg("techMsg", up.error.message, "error"); return; }
+  await addNotification(id, "تحديث حالة الحساب", "تم تحديث حالة حسابك إلى: " + status, "profile", id);
+  setMsg("techMsg", "تم تحديث حالة الفني.", "success");
+  await Promise.all([loadTechnicians(), loadDashboard()]);
+}
+
+async function loadTechnicianLocations(){
+  var res = await sb.from("technician_locations").select("*").order("updated_at", { ascending:false });
+  var rows = res.data || [];
+  if(!rows.length){ $("technicianLocationsList").innerHTML = '<p class="muted">لا توجد مواقع مسجلة.</p>'; return; }
+  $("technicianLocationsList").innerHTML = rows.map(function(l){
+    return '<div class="ticket"><strong>' + escapeHtml(getTechName(l.technician_id)) + '</strong><br>' +
+      'خط العرض: ' + escapeHtml(l.latitude) + ' | خط الطول: ' + escapeHtml(l.longitude) + '<br>' +
+      '<small>آخر تحديث: ' + escapeHtml(formatDate(l.updated_at)) + '</small></div>';
+  }).join("");
+  }
   function appendAiMessage(role, text){
   var box = $("aiLog"); if(!box) return;
   var d = document.createElement("div");
@@ -1164,8 +1168,12 @@ function buildLocalGeoReport(mode){
   if(mode === "geo"){
     lines.push("تقييم وتقرير التوزيع حسب المحافظات والمناطق:");
     lines.push("• المحافظات: " + (Object.keys(byGov).map(function(k){ return k + " (" + byGov[k] + ")"; }).join(" | ") || "لا يوجد"));
-    lines.push("•
-      lines.push("• توزيع الحالات: " + (Object.keys(byStatus).map(function(k){ return k + ": " + byStatus[k]; }).join(" ، ") || "لا يوجد"));
+    lines.push("• المناطق والمراكز: " + (Object.keys(byArea).map(function(k){ return k + " (" + byArea[k] + ")"; }).join(" | ") || "لا يوجد"));
+    lines.push("• إجمالي الفروع النشطة في السجلات: " + getUniqueBranchesList().length);
+  }else{
+    lines.push("تقييم عام وتقرير تشغيلي شامل:");
+    lines.push("• إجمالي البلاغات: " + total + " | المفتوحة: " + open.length + " | بانتظار الاعتماد: " + pending.length + " | العاجلة: " + urgent.length);
+    lines.push("• توزيع الحالات: " + (Object.keys(byStatus).map(function(k){ return k + ": " + byStatus[k]; }).join(" ، ") || "لا يوجد"));
     lines.push("• الفنيون المعتمدون: " + allTechnicians.filter(function(t){ return t.status === "approved"; }).length + " | تقارير الزيارات: " + allVisitReports.length + " | الفروع: " + getUniqueBranchesList().length);
     lines.push("• توزيع المحافظات: " + (Object.keys(byGov).map(function(k){ return k + " (" + byGov[k] + ")"; }).join(" | ") || "غير محدد"));
   }
@@ -1241,9 +1249,8 @@ async function markNotificationRead(id, role){
 async function markAllNotificationsRead(){
   await sb.from("notifications").update({ is_read:true }).eq("user_id", currentUser.id).eq("is_read", false);
   await loadNotifications(isAdmin ? "admin" : "technician");
-}
-
-function startLocation(){function startLocation(){
+  }
+  function startLocation(){
   if(!navigator.geolocation){ $("locationStatus").textContent = "المتصفح لا يدعم تحديد الموقع."; $("locationStatus").className = "error"; return; }
   if(watchId !== null) return;
   $("locationStatus").textContent = "جاري مشاركة الموقع..."; $("locationStatus").className = "success";
@@ -1263,8 +1270,8 @@ function stopLocation(){
 function renderProfile(){
   var p = currentProfile || {};
   $("profilePreview").src = p.photo_url || DEFAULT_AVATAR;
-  $("profileName").value = p.full_name || ""; $("profilePhone").value = p.phone \vert{}\vert{} ""; $("profileUsername").value = p.username || "";
-  $("profileAddress").value = p.address || ""; $("profileCity").value = p.city \vert{}\vert{} ""; $("profileExperience").value = p.experience_years || "";
+  $("profileName").value = p.full_name || ""; $("profilePhone").value = p.phone || ""; $("profileUsername").value = p.username || "";
+  $("profileAddress").value = p.address || ""; $("profileCity").value = p.city || ""; $("profileExperience").value = p.experience_years || "";
   $("profileBio").value = p.bio || "";
   var curSpecs = Array.isArray(p.specialties) && p.specialties.length ? p.specialties : (p.specialty ? String(p.specialty).split("،").map(function(s){ return s.trim(); }) : []);
   $("profileSpecialties").innerHTML = specialties.map(function(s){
@@ -1295,7 +1302,7 @@ async function saveProfile(){
   var payload = {
     id:currentUser.id, full_name:$("profileName").value.trim(), phone:$("profilePhone").value.trim(), username:$("profileUsername").value.trim(),
     address:$("profileAddress").value.trim(), city:$("profileCity").value.trim(), experience_years:Number($("profileExperience").value || 0),
-      bio:$("profileBio").value.trim(), specialties:chosen, specialty:chosen.join("، "), photo_url:photoUrl, updated_at:new Date().toISOString()
+    bio:$("profileBio").value.trim(), specialties:chosen, specialty:chosen.join("، "), photo_url:photoUrl, updated_at:new Date().toISOString()
   };
   var res = await sb.from("technician_profiles").upsert(payload).select().single();
   $("saveProfileBtn").disabled = false; $("saveProfileBtn").textContent = "حفظ";
@@ -1341,5 +1348,3 @@ sb.auth.getSession().then(function(r){ if(r.data && r.data.session && r.data.ses
 </script>
 </body>
 </html>
-
-  

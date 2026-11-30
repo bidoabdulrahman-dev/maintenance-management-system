@@ -121,7 +121,8 @@ small,.muted{color:#607d8b;font-size:13px}
 <textarea id="profileBio" placeholder="نبذة عن خبراتك"></textarea><h4>التخصصات</h4><div class="specialties" id="profileSpecialties"></div>
 <button id="saveProfileBtn" type="button" onclick="saveProfile()">حفظ الملف الشخصي</button><p id="profileMsg"></p></div>
 </section>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 var SUPABASE_URL = "https://jakozzeeomgfphezticw.supabase.co";
 var SUPABASE_KEY = "sb_publishable_CbNZXmPEeN8Dzl7AC1RAbw_fB0Wty6e";
@@ -408,9 +409,7 @@ async function createRequest() {
   } catch (e) { msg("saveMsg", "خطأ: " + (e.message || e), "error"); }
   finally { $("saveBtn").disabled = false; }
 }
-
-// دوال الفني لبلاغاته والتقرير الفني
-async function loadMyRequests() {
+  async function loadMyRequests() {
   if (!currentTech) return;
   $("myRequestsList").textContent = "جاري تحميل بلاغاتك...";
   var res = await db.from("maintenance_requests").select("*").eq("assigned_technician_id", currentTech.id).order("created_at", { ascending: false });
@@ -475,6 +474,8 @@ async function submitTechReport(reqId) {
   if (res.error) return msg("myReqMsg", "خطأ: " + res.error.message, "error");
   msg("myReqMsg", "تم إرسال التقرير الفني للإدارة بنجاح.", "success");
   loadMyRequests();
+}
+
 async function askAI() {
   var q = $("aiQuestion").value.trim();
   if (!q) return msg("aiMsg", "اكتب سؤالك.", "error");

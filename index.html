@@ -39,10 +39,9 @@ small,.muted{color:#607d8b;font-size:13px}
 </style>
 </head>
 <body>
-<header><h2>نظام إدارة فريق الصيانة</h2><div>Fawry Plus Maintenance Management System</div></header>
+<header><h2>نظام إدارة فريق الصيانة</h2><div>Fawry Plus Maintenance Management System</div><button id="enableNotifBtn" type="button" onclick="enableMobileNotifications()" style="max-width:260px;margin-top:8px;background:#ef6c00">تفعيل إشعارات الموبايل</button></header>
 <main>
 <div id="systemMessage" class="notice">جاري التحميل...</div>
-
 <section class="card" id="login">
 <h3>تسجيل الدخول</h3>
 <input id="email" type="email" placeholder="البريد الإلكتروني">
@@ -68,6 +67,7 @@ small,.muted{color:#607d8b;font-size:13px}
 
 <section id="dashboard" class="hidden">
 <div class="card"><h3>لوحة تحكم الإدارة</h3><p id="welcome"></p><button class="secondary" type="button" onclick="logout()">تسجيل الخروج</button></div>
+<div class="card"><h3>إشعارات الإدارة</h3><button class="secondary" type="button" onclick="loadNotifications('admin')">تحديث الإشعارات</button><div id="adminNotifList"></div></div>
 <div class="card"><h3>ملخص الصيانة</h3><div class="grid" id="metrics"></div><button class="secondary" type="button" onclick="refreshAdminData()">تحديث البيانات</button></div>
 
 <div class="card"><h3>إنشاء بلاغ صيانة</h3>
@@ -90,13 +90,13 @@ small,.muted{color:#607d8b;font-size:13px}
 <div id="requests"></div></div>
 
 <div class="card"><h3>إدارة الفنيين</h3><button class="secondary" type="button" onclick="loadTechnicians()">تحديث الفنيين</button><div id="techniciansList"></div><p id="techMsg"></p></div>
+<div class="card"><h3>مواقع الفنيين المباشرة</h3><button class="secondary" type="button" onclick="loadTechnicianLocations()">تحديث المواقع</button><p id="locAdminMsg"></p><div id="technicianLocationsList"></div></div>
 
 <div class="card"><h3>مساعد مدير الصيانة الذكي</h3>
 <div id="aiLog" class="chat-log"><div class="chat-msg bot-msg">أهلاً! اسألني عن الأعطال، الفروع، الأولويات أو أداء الفنيين.</div></div>
 <textarea id="aiQuestion" rows="3" placeholder="اكتب سؤالك هنا..."></textarea>
 <button class="ai" id="askAiBtn" type="button" onclick="askAI()">اسأل مساعد الصيانة</button><p id="aiMsg" class="muted"></p></div>
 </section>
-
 <section class="card hidden" id="technicianInfo">
 <h3>حساب الفني</h3><p id="technicianName"></p><p id="technicianStatus"></p>
 <div id="waitingNotice" class="notice">حسابك في انتظار موافقة الإدارة.</div>
@@ -105,6 +105,7 @@ small,.muted{color:#607d8b;font-size:13px}
 
 <section id="technicianDashboard" class="hidden">
 <div class="card"><h3>لوحة الفني</h3><p id="techWelcome"></p><p id="techSpecialty"></p><button class="secondary" type="button" onclick="logout()">تسجيل الخروج</button></div>
+<div class="card"><h3>إشعاراتي</h3><button class="secondary" type="button" onclick="loadNotifications('technician')">تحديث الإشعارات</button><div id="techNotifList"></div></div>
 
 <div class="card"><h3>بلاغاتي المسندة</h3>
 <button class="secondary" type="button" onclick="loadMyRequests()">تحديث بلاغاتي</button>
@@ -121,14 +122,14 @@ small,.muted{color:#607d8b;font-size:13px}
 <textarea id="profileBio" placeholder="نبذة عن خبراتك"></textarea><h4>التخصصات</h4><div class="specialties" id="profileSpecialties"></div>
 <button id="saveProfileBtn" type="button" onclick="saveProfile()">حفظ الملف الشخصي</button><p id="profileMsg"></p></div>
 </section>
-  </main>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 var SUPABASE_URL = "https://jakozzeeomgfphezticw.supabase.co";
 var SUPABASE_KEY = "sb_publishable_CbNZXmPEeN8Dzl7AC1RAbw_fB0Wty6e";
 var DEFAULT_AVATAR = "https://placehold.co/110x110?text=Profile";
 var specialties = ["كهرباء","سباكة","تكييف وتبريد","نقاشة ودهانات","نجارة","سيراميك وأرضيات","محارة وأعمال مدنية","زجاج وألوميتال","إنذار ومكافحة حريق","تيار خفيف وشبكات","مصاعد","ميكانيكا ومضخات","نظافة","أمن وسلامة","أخرى"];
-var db = null, currentUser = null, currentTech = null, locationWatchId = null, adminRequests = [], adminTechs = [];
+var db = null, currentUser = null, currentTech = null, locationWatchId = null, adminRequests = [], adminTechs = [], notifChannel = null;
 
 function $(id) { return document.getElementById(id); }
 function msg(id, text, type) { var el = $(id); if (el) { el.textContent = text; el.className = type || ""; } }
@@ -142,10 +143,7 @@ function showOnly(id) {
   if ($(id)) $(id).classList.remove("hidden");
 }
 
-function selected(group) {
-  return Array.prototype.map.call(document.querySelectorAll('input[name="' + group + '"]:checked'), function (el) { return el.value; });
-}
-
+function selected(group) { return Array.prototype.map.call(document.querySelectorAll('input[name="' + group + '"]:checked'), function (el) { return el.value; }); }
 function setSelected(group, values) {
   var list = Array.isArray(values) ? values : [];
   Array.prototype.forEach.call(document.querySelectorAll('input[name="' + group + '"]'), function (el) { el.checked = list.indexOf(el.value) !== -1; });
@@ -168,6 +166,7 @@ function stopLocation() { if (locationWatchId !== null && navigator.geolocation)
 
 async function logout() {
   stopLocation();
+  if (notifChannel && db) { try { db.removeChannel(notifChannel); } catch (e) {} notifChannel = null; }
   try { if (db) await db.auth.signOut(); } catch (e) {}
   currentUser = currentTech = null;
   if ($("password")) $("password").value = "";
@@ -228,6 +227,7 @@ async function enterApp(user) {
   if (adminRes.data === true) {
     showOnly("dashboard"); system("مرحباً بالإدارة.", "success");
     $("welcome").textContent = "مرحباً بالإدارة — " + safeText(user.email);
+    loadNotifications("admin"); subscribeLiveNotifications("admin");
     return refreshAdminData();
   }
   var techRes = await db.from("technicians").select("*").eq("auth_user_id", user.id).maybeSingle();
@@ -251,6 +251,7 @@ async function enterApp(user) {
   $("profileAddress").value = tech.address || ""; $("profileCity").value = tech.city || ""; $("profileExperience").value = tech.years_experience != null ? tech.years_experience : "";
   $("profileBio").value = tech.bio || ""; $("profilePreview").src = tech.profile_photo_url || DEFAULT_AVATAR;
   setSelected("profileSpecialty", (tech.specialization || "").split(/[،,]/).map(function (x) { return x.trim(); }).filter(Boolean));
+  loadNotifications("technician"); subscribeLiveNotifications("technician");
   loadMyRequests();
 }
 
@@ -262,7 +263,7 @@ function getTechName(id) {
 
 async function loadTechnicians() {
   $("techniciansList").textContent = "جاري التحميل...";
-  var res = await db.from("technicians").select("id,full_name,phone,specialization,is_active,approval_status,created_at").order("created_at", { ascending: false });
+  var res = await db.from("technicians").select("id,auth_user_id,full_name,phone,specialization,is_active,approval_status,created_at").order("created_at", { ascending: false });
   if (res.error) return ($("techniciansList").textContent = "خطأ: " + res.error.message);
   adminTechs = res.data || []; $("techniciansList").innerHTML = "";
   if (!adminTechs.length) return ($("techniciansList").textContent = "لا يوجد فنيون.");
@@ -298,18 +299,12 @@ async function loadRequests() {
   renderRequestsList();
   renderMetrics();
 }
-
-function renderRequestsList() {
+  function renderRequestsList() {
   var filter = $("statusFilter") ? $("statusFilter").value : "all";
-  var list = adminRequests.filter(function (r) {
-    var st = r.status || "جديد";
-    return filter === "all" || st === filter;
-  });
+  var list = adminRequests.filter(function (r) { var st = r.status || "جديد"; return filter === "all" || st === filter; });
   $("requests").innerHTML = "";
   if (!list.length) return ($("requests").textContent = "لا توجد بلاغات مطابقة.");
-
   var activeTechs = adminTechs.filter(function (t) { return t.approval_status === "approved" && t.is_active === true; });
-
   list.forEach(function (r) {
     var st = r.status || "جديد";
     var box = document.createElement("div"); box.className = "ticket";
@@ -317,26 +312,15 @@ function renderRequestsList() {
       var sel = (r.assigned_technician_id === t.id) ? " selected" : "";
       return '<option value="' + t.id + '"' + sel + '>' + escHtml(t.full_name) + ' (' + escHtml(t.specialization) + ')</option>';
     }).join("");
-
     var reportHtml = r.technical_report ? ('<div class="report-box"><strong>التقرير الفني:</strong>\n' + escHtml(r.technical_report) + (r.technician_notes ? ('\n<strong>ملاحظات الفني:</strong> ' + escHtml(r.technician_notes)) : '') + '</div>') : '';
-
-    box.innerHTML =
-      "<h3>فرع: " + escHtml(r.branch_name) + "</h3>" +
-      "<p>العطل: " + escHtml(r.problem_type) + " | الأولوية: <strong>" + escHtml(r.priority) + "</strong></p>" +
-      "<p>" + escHtml(r.description) + "</p>" +
-      "<div class='status'>الحالة: " + escHtml(st) + " | الفني: " + escHtml(getTechName(r.assigned_technician_id)) + "</div>" +
-      reportHtml +
-      "<small>" + (r.created_at ? new Date(r.created_at).toLocaleString("ar-EG") : "—") + "</small>";
-
+    box.innerHTML = "<h3>فرع: " + escHtml(r.branch_name) + "</h3><p>العطل: " + escHtml(r.problem_type) + " | الأولوية: <strong>" + escHtml(r.priority) + "</strong></p><p>" + escHtml(r.description) + "</p><div class='status'>الحالة: " + escHtml(st) + " | الفني: " + escHtml(getTechName(r.assigned_technician_id)) + "</div>" + reportHtml + "<small>" + (r.created_at ? new Date(r.created_at).toLocaleString("ar-EG") : "—") + "</small>";
     if (st !== "مغلق") {
       var assignRow = document.createElement("div");
       assignRow.innerHTML = '<select id="sel_' + r.id + '">' + techOptions + '</select>';
       var btnAssign = document.createElement("button"); btnAssign.type = "button"; btnAssign.className = "primary"; btnAssign.textContent = r.assigned_technician_id ? "تغيير الفني وإعادة الإسناد" : "إسناد البلاغ للفني";
       btnAssign.onclick = function () { assignRequest(r.id); };
-      assignRow.appendChild(btnAssign);
-      box.appendChild(assignRow);
+      assignRow.appendChild(btnAssign); box.appendChild(assignRow);
     }
-
     if (st === "بانتظار الاعتماد") {
       var revDiv = document.createElement("div");
       revDiv.innerHTML = '<input id="rev_' + r.id + '" placeholder="ملاحظات الإدارة على الاعتماد أو الاستكمال (اختياري)">';
@@ -345,58 +329,67 @@ function renderRequestsList() {
       btnClose.onclick = function () { reviewRequest(r.id, "مغلق"); };
       var btnBack = document.createElement("button"); btnBack.type = "button"; btnBack.className = "stop"; btnBack.textContent = "إرجاع للفني للاستكمال";
       btnBack.onclick = function () { reviewRequest(r.id, "جاري التنفيذ"); };
-      act.appendChild(btnClose); act.appendChild(btnBack);
-      revDiv.appendChild(act);
-      box.appendChild(revDiv);
+      act.appendChild(btnClose); act.appendChild(btnBack); revDiv.appendChild(act); box.appendChild(revDiv);
     }
-
     $("requests").appendChild(box);
   });
 }
 
 async function assignRequest(reqId) {
-  var sel = $("sel_" + reqId);
-  var techId = sel ? sel.value : "";
+  var sel = $("sel_" + reqId), techId = sel ? sel.value : "";
   if (!techId) return msg("reqAdminMsg", "اختر الفني أولاً.", "error");
   msg("reqAdminMsg", "جاري إسناد البلاغ...", "notice");
-  var res = await db.from("maintenance_requests").update({
-    assigned_technician_id: techId,
-    status: "تم الإسناد",
-    assigned_at: new Date().toISOString()
-  }).eq("id", reqId);
+  var res = await db.from("maintenance_requests").update({ assigned_technician_id: techId, status: "تم الإسناد", assigned_at: new Date().toISOString() }).eq("id", reqId);
   if (res.error) return msg("reqAdminMsg", "خطأ: " + res.error.message, "error");
-  msg("reqAdminMsg", "تم إسناد البلاغ للفني بنجاح.", "success");
-  loadRequests();
+  var techObj = adminTechs.find(function (t) { return t.id === techId; });
+  var reqObj = adminRequests.find(function (r) { return r.id === reqId; });
+  if (techObj && techObj.auth_user_id) {
+    await sendAppNotification(techObj.auth_user_id, "technician", "بلاغ صيانة جديد مسند إليك", "فرع: " + (reqObj ? reqObj.branch_name : "") + " — " + (reqObj ? reqObj.problem_type : ""), reqId);
+  }
+  msg("reqAdminMsg", "تم إسناد البلاغ للفني بنجاح.", "success"); loadRequests();
 }
 
 async function reviewRequest(reqId, newStatus) {
-  var notesEl = $("rev_" + reqId);
-  var notes = notesEl ? notesEl.value.trim() : "";
+  var notesEl = $("rev_" + reqId), notes = notesEl ? notesEl.value.trim() : "";
   var updateData = { status: newStatus, admin_review_notes: notes || null };
   if (newStatus === "مغلق") updateData.closed_at = new Date().toISOString();
   msg("reqAdminMsg", "جاري تحديث حالة البلاغ...", "notice");
   var res = await db.from("maintenance_requests").update(updateData).eq("id", reqId);
   if (res.error) return msg("reqAdminMsg", "خطأ: " + res.error.message, "error");
-  msg("reqAdminMsg", newStatus === "مغلق" ? "تم اعتماد التقرير وإغلاق البلاغ نهائياً." : "تم إرجاع البلاغ للفني للاستكمال.", "success");
-  loadRequests();
+  var reqObj = adminRequests.find(function (r) { return r.id === reqId; });
+  var techObj = reqObj ? adminTechs.find(function (t) { return t.id === reqObj.assigned_technician_id; }) : null;
+  if (techObj && techObj.auth_user_id) {
+    await sendAppNotification(techObj.auth_user_id, "technician", newStatus === "مغلق" ? "تم اعتماد التقرير وإغلاق البلاغ" : "مطلوب استكمال البلاغ", "فرع: " + (reqObj ? reqObj.branch_name : "") + (notes ? (" — ملاحظة الإدارة: " + notes) : ""), reqId);
+  }
+  msg("reqAdminMsg", newStatus === "مغلق" ? "تم اعتماد التقرير وإغلاق البلاغ نهائياً." : "تم إرجاع البلاغ للفني للاستكمال.", "success"); loadRequests();
 }
 
 function renderMetrics() {
   var urgent = adminRequests.filter(function (r) { return String(r.priority || "").indexOf("عاجلة") !== -1 && r.status !== "مغلق"; }).length;
   var pendingReview = adminRequests.filter(function (r) { return r.status === "بانتظار الاعتماد"; }).length;
   var open = adminRequests.filter(function (r) { return r.status !== "مغلق"; }).length;
-  $("metrics").innerHTML = [
-    ["إجمالي البلاغات", adminRequests.length],
-    ["بلاغات مفتوحة", open],
-    ["عاجلة مفتوحة", urgent],
-    ["بانتظار اعتمادك", pendingReview],
-    ["الفنيون", adminTechs.length]
-  ].map(function (p) {
+  $("metrics").innerHTML = [["إجمالي البلاغات", adminRequests.length], ["بلاغات مفتوحة", open], ["عاجلة مفتوحة", urgent], ["بانتظار اعتمادك", pendingReview], ["الفنيون", adminTechs.length]].map(function (p) {
     return '<div class="metric"><div class="muted">' + p[0] + '</div><h2>' + p[1] + '</h2></div>';
   }).join("");
 }
 
-async function refreshAdminData() { await Promise.all([loadTechnicians(), loadRequests()]); }
+async function refreshAdminData() { await Promise.all([loadTechnicians(), loadRequests(), loadTechnicianLocations()]); }
+
+async function loadTechnicianLocations() {
+  if (!$("technicianLocationsList")) return;
+  $("technicianLocationsList").textContent = "جاري تحميل المواقع...";
+  var res = await db.from("technician_locations").select("*").order("updated_at", { ascending: false });
+  if (res.error) return ($("technicianLocationsList").textContent = "خطأ: " + res.error.message);
+  var rows = res.data || []; $("technicianLocationsList").innerHTML = "";
+  if (!rows.length) return ($("technicianLocationsList").textContent = "لا توجد مواقع مسجلة حالياً.");
+  rows.forEach(function (loc) {
+    var tech = adminTechs.find(function (t) { return t.auth_user_id === loc.auth_user_id || t.id === loc.technician_id; });
+    var mapUrl = "https://www.google.com/maps?q=" + encodeURIComponent(loc.latitude + "," + loc.longitude);
+    var box = document.createElement("div"); box.className = "ticket";
+    box.innerHTML = "<h3>" + escHtml(tech ? tech.full_name : "فني ميداني") + "</h3><p>التخصص: " + escHtml(tech ? tech.specialization : "—") + "</p><p>الإحداثيات: <strong>" + escHtml(loc.latitude) + "</strong> , <strong>" + escHtml(loc.longitude) + "</strong>" + (loc.accuracy != null ? (" | الدقة: ±" + escHtml(Math.round(loc.accuracy)) + "م") : "") + "</p><small>آخر تحديث: " + (loc.updated_at ? new Date(loc.updated_at).toLocaleString("ar-EG") : "—") + "</small><br><br><a href='" + mapUrl + "' target='_blank' rel='noopener'>فتح الموقع على خرائط جوجل</a>";
+    $("technicianLocationsList").appendChild(box);
+  });
+}
 
 async function createRequest() {
   var branch = $("branch").value.trim(), description = $("description").value.trim();
@@ -409,45 +402,31 @@ async function createRequest() {
   } catch (e) { msg("saveMsg", "خطأ: " + (e.message || e), "error"); }
   finally { $("saveBtn").disabled = false; }
 }
-  async function loadMyRequests() {
+
+async function loadMyRequests() {
   if (!currentTech) return;
   $("myRequestsList").textContent = "جاري تحميل بلاغاتك...";
   var res = await db.from("maintenance_requests").select("*").eq("assigned_technician_id", currentTech.id).order("created_at", { ascending: false });
   if (res.error) return ($("myRequestsList").textContent = "خطأ: " + res.error.message);
-  var list = res.data || [];
-  $("myRequestsList").innerHTML = "";
+  var list = res.data || []; $("myRequestsList").innerHTML = "";
   if (!list.length) return ($("myRequestsList").textContent = "لا توجد بلاغات مسندة إليك حالياً.");
-
   list.forEach(function (r) {
     var st = r.status || "تم الإسناد";
     var box = document.createElement("div"); box.className = "ticket";
     var adminNote = r.admin_review_notes ? ('<div class="notice"><strong>ملاحظة الإدارة:</strong> ' + escHtml(r.admin_review_notes) + '</div>') : '';
-    box.innerHTML =
-      "<h3>فرع: " + escHtml(r.branch_name) + "</h3>" +
-      "<p>العطل: " + escHtml(r.problem_type) + " | الأولوية: <strong>" + escHtml(r.priority) + "</strong></p>" +
-      "<p>" + escHtml(r.description) + "</p>" +
-      "<div class='status'>الحالة الحالية: " + escHtml(st) + "</div>" +
-      adminNote;
-
+    box.innerHTML = "<h3>فرع: " + escHtml(r.branch_name) + "</h3><p>العطل: " + escHtml(r.problem_type) + " | الأولوية: <strong>" + escHtml(r.priority) + "</strong></p><p>" + escHtml(r.description) + "</p><div class='status'>الحالة الحالية: " + escHtml(st) + "</div>" + adminNote;
     if (st === "تم الإسناد") {
       var bStart = document.createElement("button"); bStart.type = "button"; bStart.className = "primary"; bStart.textContent = "استلام وبدء التنفيذ";
-      bStart.onclick = function () { startTechWork(r.id); };
-      box.appendChild(bStart);
+      bStart.onclick = function () { startTechWork(r.id); }; box.appendChild(bStart);
     }
-
     if (st === "تم الإسناد" || st === "جاري التنفيذ") {
       var form = document.createElement("div");
-      form.innerHTML =
-        '<textarea id="rep_' + r.id + '" rows="3" placeholder="اكتب التقرير الفني: ما تم فحصه وإصلاحه وقطع الغيار المستخدمة...">' + escHtml(r.technical_report || "") + '</textarea>' +
-        '<input id="not_' + r.id + '" placeholder="ملاحظات إضافية (اختياري)" value="' + escHtml(r.technician_notes || "") + '">';
+      form.innerHTML = '<textarea id="rep_' + r.id + '" rows="3" placeholder="اكتب التقرير الفني: ما تم فحصه وإصلاحه وقطع الغيار المستخدمة...">' + escHtml(r.technical_report || "") + '</textarea><input id="not_' + r.id + '" placeholder="ملاحظات إضافية (اختياري)" value="' + escHtml(r.technician_notes || "") + '">';
       var bSubmit = document.createElement("button"); bSubmit.type = "button"; bSubmit.className = "approve"; bSubmit.textContent = "إنهاء العمل وإرسال التقرير للاعتماد";
-      bSubmit.onclick = function () { submitTechReport(r.id); };
-      form.appendChild(bSubmit);
-      box.appendChild(form);
+      bSubmit.onclick = function () { submitTechReport(r.id); }; form.appendChild(bSubmit); box.appendChild(form);
     } else if (r.technical_report) {
       box.innerHTML += '<div class="report-box"><strong>التقرير المرسل:</strong>\n' + escHtml(r.technical_report) + '</div>';
     }
-
     $("myRequestsList").appendChild(box);
   });
 }
@@ -456,24 +435,71 @@ async function startTechWork(reqId) {
   msg("myReqMsg", "جاري تحديث الحالة...", "notice");
   var res = await db.from("maintenance_requests").update({ status: "جاري التنفيذ", started_at: new Date().toISOString() }).eq("id", reqId);
   if (res.error) return msg("myReqMsg", "خطأ: " + res.error.message, "error");
-  msg("myReqMsg", "تم تسجيل بدء التنفيذ.", "success");
-  loadMyRequests();
+  if (currentUser) await sendAppNotification(currentUser.id, "admin", "بدء تنفيذ بلاغ — " + (currentTech ? currentTech.full_name : ""), "بدأ الفني تنفيذ البلاغ ميدانياً.", reqId);
+  msg("myReqMsg", "تم تسجيل بدء التنفيذ.", "success"); loadMyRequests();
 }
 
 async function submitTechReport(reqId) {
-  var report = $("rep_" + reqId) ? $("rep_" + reqId).value.trim() : "";
-  var notes = $("not_" + reqId) ? $("not_" + reqId).value.trim() : "";
+  var report = $("rep_" + reqId) ? $("rep_" + reqId).value.trim() : "", notes = $("not_" + reqId) ? $("not_" + reqId).value.trim() : "";
   if (!report) return msg("myReqMsg", "اكتب التقرير الفني أولاً قبل الإرسال.", "error");
   msg("myReqMsg", "جاري إرسال التقرير الفني...", "notice");
-  var res = await db.from("maintenance_requests").update({
-    technical_report: report,
-    technician_notes: notes || null,
-    status: "بانتظار الاعتماد",
-    completed_at: new Date().toISOString()
-  }).eq("id", reqId);
+  var res = await db.from("maintenance_requests").update({ technical_report: report, technician_notes: notes || null, status: "بانتظار الاعتماد", completed_at: new Date().toISOString() }).eq("id", reqId);
   if (res.error) return msg("myReqMsg", "خطأ: " + res.error.message, "error");
-  msg("myReqMsg", "تم إرسال التقرير الفني للإدارة بنجاح.", "success");
-  loadMyRequests();
+  if (currentUser) await sendAppNotification(currentUser.id, "admin", "تقرير فني بانتظار الاعتماد — " + (currentTech ? currentTech.full_name : ""), "تم رفع التقرير الفني وجاهز للمراجعة والاعتماد.", reqId);
+  msg("myReqMsg", "تم إرسال التقرير الفني للإدارة بنجاح.", "success"); loadMyRequests();
+}
+
+async function enableMobileNotifications() {
+  if (!("Notification" in window)) return system("المتصفح لا يدعم إشعارات الموبايل.", "error");
+  if ("serviceWorker" in navigator) { try { await navigator.serviceWorker.register("./sw.js"); } catch (e) {} }
+  var perm = await Notification.requestPermission();
+  if (perm === "granted") {
+    system("تم تفعيل إشعارات الموبايل بنجاح.", "success");
+    if ($("enableNotifBtn")) $("enableNotifBtn").textContent = "الإشعارات مفعّلة ✓";
+  } else {
+    system("لم يتم السماح بالإشعارات. فعّلها من إعدادات المتصفح.", "error");
+  }
+}
+
+async function showDevicePopup(title, body) {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  try {
+    if ("serviceWorker" in navigator) {
+      var reg = await navigator.serviceWorker.getRegistration("./sw.js");
+      if (reg && reg.showNotification) return reg.showNotification(title, { body: body, dir: "rtl", lang: "ar" });
+    }
+    new Notification(title, { body: body, dir: "rtl", lang: "ar" });
+  } catch (e) {}
+}
+
+async function sendAppNotification(recipientUserId, role, title, body, requestId) {
+  if (!recipientUserId) return;
+  await db.from("notifications").insert({ recipient_user_id: recipientUserId, recipient_role: role, title: title, body: body, request_id: requestId || null });
+}
+
+async function loadNotifications(role) {
+  var box = $(role === "admin" ? "adminNotifList" : "techNotifList");
+  if (!box || !currentUser) return;
+  var q = db.from("notifications").select("*").order("created_at", { ascending: false }).limit(15);
+  q = role === "admin" ? q.eq("recipient_role", "admin") : q.eq("recipient_user_id", currentUser.id);
+  var res = await q;
+  if (res.error) return (box.textContent = "خطأ: " + res.error.message);
+  var list = res.data || [];
+  box.innerHTML = list.length ? "" : "<p class='muted'>لا توجد إشعارات حالياً.</p>";
+  list.forEach(function (n) {
+    var d = document.createElement("div"); d.className = "ticket";
+    d.innerHTML = "<strong>" + escHtml(n.title) + "</strong><p>" + escHtml(n.body) + "</p><small>" + new Date(n.created_at).toLocaleString("ar-EG") + "</small>";
+    box.appendChild(d);
+  });
+}
+
+function subscribeLiveNotifications(role) {
+  if (notifChannel) db.removeChannel(notifChannel);
+  notifChannel = db.channel("live-notifs-" + Date.now()).on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications" }, function (payload) {
+    var n = payload.new; if (!n || !currentUser) return;
+    var forMe = (role === "admin" && n.recipient_role === "admin") || (n.recipient_user_id === currentUser.id);
+    if (forMe) { showDevicePopup(n.title, n.body); loadNotifications(role); if (role === "admin") loadRequests(); else loadMyRequests(); }
+  }).subscribe();
 }
 
 async function askAI() {

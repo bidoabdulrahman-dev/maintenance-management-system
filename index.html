@@ -302,73 +302,7 @@ async function handleSignup(){ setMsg("signupMsg", ""); var fullName = $("fullNa
 
 async function logout(){ stopLocation(); var d = $("settingsDrawer"); if(d) d.classList.add("hidden"); await sb.auth.signOut(); currentUser = null; currentProfile = null; isAdmin = false; showSystemMessage(""); showOnly("login"); }
 
-async function routeUser(user){
-
-  currentUser = user; isAdmin = false; currentProfile = null; showSystemMessage("");
-
-  var adminEmails = ["bidoabdulrahman@gmail.com"];
-
-  var isDirectAdmin = adminEmails.indexOf((user.email || "").toLowerCase()) !== -1;
-
-  var adm = await sb.from("admin_users").select("user_id").eq("user_id", user.id).maybeSingle();
-
-  if(isDirectAdmin || adm.data){
-
-    isAdmin = true;
-
-    $("welcome").textContent = "مرحباً " + user.email;
-
-    showOnly("dashboard");
-
-    initAllGeoControls();
-
-    mountVisitForms();
-
-    openAdminPage("home");
-
-    await Promise.all([loadDashboard(), loadNotifications("admin")]);
-
-    subscribeRealtime();
-
-    return;
-
-  }
-
-  var prof = await sb.from("technician_profiles").select("*").eq("id", user.id).maybeSingle();
-
-  currentProfile = prof.data;
-
-  if(!currentProfile || currentProfile.status !== "approved"){
-
-    $("technicianName").textContent = "الاسم: " + ((currentProfile && currentProfile.full_name) || user.email);
-
-    $("technicianStatus").textContent = "الحالة: " + ((currentProfile && currentProfile.status) || "pending");
-
-    showOnly("technicianInfo");
-
-    return;
-
-  }
-
-  $("techWelcome").textContent = "مرحباً " + (currentProfile.full_name || user.email);
-
-  var specs = Array.isArray(currentProfile.specialties) && currentProfile.specialties.length ? currentProfile.specialties.join("، ") : (currentProfile.specialty || "");
-
-  $("techSpecialty").textContent = "التخصصات: " + specs;
-
-  showOnly("technicianDashboard");
-
-  initAllGeoControls();
-
-  mountVisitForms();
-
-  openTechPage("tasks");
-
-  await Promise.all([loadMyRequests(), loadNotifications("technician")]);
-
-  subscribeRealtime();
-
-}
+async function routeUser(user){ currentUser = user; isAdmin = false; currentProfile = null; showSystemMessage(""); var adm = await sb.from("admin_users").select("user_id").eq("user_id", user.id).maybeSingle(); if(adm.data){ isAdmin = true; $("welcome").textContent = "مرحباً " + user.email; showOnly("dashboard"); initAllGeoControls(); mountVisitForms(); openAdminPage("home"); await Promise.all([loadDashboard(), loadNotifications("admin")]); subscribeRealtime(); return; } var prof = await sb.from("technician_profiles").select("*").eq("id", user.id).maybeSingle(); currentProfile = prof.data; if(!currentProfile || currentProfile.status !== "approved"){ $("technicianName").textContent = "الاسم: " + ((currentProfile && currentProfile.full_name) || user.email); $("technicianStatus").textContent = "الحالة: " + ((currentProfile && currentProfile.status) || "pending"); showOnly("technicianInfo"); return; } $("techWelcome").textContent = "مرحباً " + (currentProfile.full_name || user.email); var specs = Array.isArray(currentProfile.specialties) && currentProfile.specialties.length ? currentProfile.specialties.join("، ") : (currentProfile.specialty || ""); $("techSpecialty").textContent = "التخصصات: " + specs; showOnly("technicianDashboard"); initAllGeoControls(); mountVisitForms(); openTechPage("tasks"); await Promise.all([loadMyRequests(), loadNotifications("technician")]); subscribeRealtime(); }
 
 async function createRequest(){ setMsg("saveMsg", ""); var branch = $("branch").value.trim(), geo = getGeoValue("reqGeo"), type = $("type").value, priority = $("priority").value, description = $("description").value.trim(); if(!branch || !description){ setMsg("saveMsg", "أدخل اسم الفرع وتفاصيل العطل.", "error"); return; } $("saveBtn").disabled = true; $("saveBtn").textContent = "جاري الحفظ..."; try{ var mediaLines = await uploadMediaList("reqMedia", "requests/" + encodeURIComponent(branch)); var fullDesc = (geo.combined ? "[الموقع: " + geo.combined + "]\n" : "") + description + (mediaLines.length ? "\n" + mediaLines.join("\n") : ""); var payload = { branch:branch, type:type, priority:priority, description:fullDesc, status:"جديد", created_by:currentUser.id }; var ins = await sb.from("maintenance_requests").insert(payload).select().single(); if(ins.error) throw new Error(ins.error.message); await addNotification(currentUser.id, "بلاغ جديد", "تم تسجيل بلاغ لفرع " + branch + (geo.combined ? " (" + geo.combined + ")" : ""), "request", ins.data.id); clearMedia("reqMedia"); $("branch").value = ""; $("description").value = ""; setMsg("saveMsg", "تم حفظ البلاغ.", "success"); await loadDashboard(); }catch(err){ setMsg("saveMsg", err.message, "error"); } $("saveBtn").disabled = false; $("saveBtn").textContent = "حفظ البلاغ"; }
 

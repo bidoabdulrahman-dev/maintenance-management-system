@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>نظام إدارة الصيانة</title>
+<title>نظام إدارة الصيانة - Fawry Plus</title>
 <style>
 :root{--dark:#263238;--mid:#455a64;--blue:#1565c0;--green:#2e7d32;--red:#c62828;--orange:#ef6c00;--bg:#f1f3f5}
 *{box-sizing:border-box}
@@ -16,12 +16,13 @@ input,select,textarea,button{width:100%;padding:12px;margin:7px 0;border-radius:
 input,select,textarea{border:1px solid #cfd8dc;background:#fff;color:#263238}
 button{background:var(--mid);color:#fff;border:0;cursor:pointer}
 button:disabled{opacity:.55}
-.secondary{background:#607d8b}.approve{background:var(--green)}.reject{background:var(--red)}.stop{background:var(--orange)}.ai{background:#3949ab}
+.secondary{background:#607d8b}.approve{background:var(--green)}.reject{background:var(--red)}.stop{background:var(--orange)}.ai{background:#3949ab}.primary{background:var(--blue)}
 .hidden{display:none!important}
 .notice{background:#fff3cd;padding:12px;border-radius:8px;margin-top:12px}
 .success{background:#e8f5e9;padding:12px;border-radius:8px;margin-top:12px}
 .error{background:#ffebee;padding:12px;border-radius:8px;margin-top:12px}
-.status{padding:6px 10px;border-radius:6px;display:inline-block;background:#eceff1}
+.status{padding:6px 10px;border-radius:6px;display:inline-block;background:#eceff1;font-weight:bold;margin:4px 0}
+.report-box{background:#f8f9fa;border-right:4px solid var(--blue);padding:10px;border-radius:6px;margin:8px 0;white-space:pre-wrap}
 .ticket{border:1px solid #ddd;border-radius:8px;padding:12px;margin:12px 0}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .specialties{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -32,13 +33,13 @@ small,.muted{color:#607d8b;font-size:13px}
 .chat-log{max-height:380px;overflow:auto;border:1px solid #e0e0e0;border-radius:8px;padding:10px;background:#fafafa}
 .chat-msg{padding:10px;margin:8px 0;border-radius:9px;white-space:pre-wrap;line-height:1.6}
 .user-msg{background:#e3f2fd}.bot-msg{background:#eceff1}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
 .metric{background:#f5f7f8;padding:14px;border-radius:9px}
 @media(max-width:560px){.actions,.specialties{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<header><h2>نظام إدارة الصيانة</h2><div>Maintenance Management System</div></header>
+<header><h2>نظام إدارة فريق الصيانة</h2><div>Fawry Plus Maintenance Management System</div></header>
 <main>
 <div id="systemMessage" class="notice">جاري التحميل...</div>
 
@@ -68,15 +69,32 @@ small,.muted{color:#607d8b;font-size:13px}
 <section id="dashboard" class="hidden">
 <div class="card"><h3>لوحة تحكم الإدارة</h3><p id="welcome"></p><button class="secondary" type="button" onclick="logout()">تسجيل الخروج</button></div>
 <div class="card"><h3>ملخص الصيانة</h3><div class="grid" id="metrics"></div><button class="secondary" type="button" onclick="refreshAdminData()">تحديث البيانات</button></div>
+
+<div class="card"><h3>إنشاء بلاغ صيانة</h3>
+<input id="branch" placeholder="اسم الفرع"><select id="type"></select>
+<select id="priority"><option value="عادية">عادية</option><option value="متوسطة">متوسطة</option><option value="عاجلة">عاجلة</option></select>
+<textarea id="description" rows="3" placeholder="وصف العطل بالتفصيل"></textarea>
+<button id="saveBtn" type="button" onclick="createRequest()">حفظ البلاغ</button><p id="saveMsg"></p></div>
+
+<div class="card"><h3>متابعة البلاغات والإسناد والاعتماد</h3>
+<select id="statusFilter" onchange="renderRequestsList()">
+  <option value="all">كل الحالات</option>
+  <option value="جديد">جديد (غير مسند)</option>
+  <option value="تم الإسناد">تم الإسناد</option>
+  <option value="جاري التنفيذ">جاري التنفيذ</option>
+  <option value="بانتظار الاعتماد">بانتظار الاعتماد (تقرير جاهز)</option>
+  <option value="مغلق">مغلق ومعتمد</option>
+</select>
+<button class="secondary" type="button" onclick="refreshAdminData()">تحديث البلاغات</button>
+<p id="reqAdminMsg"></p>
+<div id="requests"></div></div>
+
+<div class="card"><h3>إدارة الفنيين</h3><button class="secondary" type="button" onclick="loadTechnicians()">تحديث الفنيين</button><div id="techniciansList"></div><p id="techMsg"></p></div>
+
 <div class="card"><h3>مساعد مدير الصيانة الذكي</h3>
-<div id="aiLog" class="chat-log"><div class="chat-msg bot-msg">أهلاً! اسألني عن الأعطال، الفروع، الأولويات أو ملخص الأداء.</div></div>
+<div id="aiLog" class="chat-log"><div class="chat-msg bot-msg">أهلاً! اسألني عن الأعطال، الفروع، الأولويات أو أداء الفنيين.</div></div>
 <textarea id="aiQuestion" rows="3" placeholder="اكتب سؤالك هنا..."></textarea>
 <button class="ai" id="askAiBtn" type="button" onclick="askAI()">اسأل مساعد الصيانة</button><p id="aiMsg" class="muted"></p></div>
-<div class="card"><h3>إدارة الفنيين</h3><button class="secondary" type="button" onclick="loadTechnicians()">تحديث الفنيين</button><div id="techniciansList"></div><p id="techMsg"></p></div>
-<div class="card"><h3>إنشاء بلاغ صيانة</h3><input id="branch" placeholder="اسم الفرع"><select id="type"></select>
-<select id="priority"><option value="عادية">عادية</option><option value="متوسطة">متوسطة</option><option value="عاجلة">عاجلة</option></select>
-<textarea id="description" rows="4" placeholder="وصف العطل بالتفصيل"></textarea><button id="saveBtn" type="button" onclick="createRequest()">حفظ البلاغ</button><p id="saveMsg"></p></div>
-<div class="card"><h3>البلاغات المسجلة</h3><button class="secondary" type="button" onclick="loadRequests()">تحديث البلاغات</button><div id="requests"></div></div>
 </section>
 
 <section class="card hidden" id="technicianInfo">
@@ -87,16 +105,22 @@ small,.muted{color:#607d8b;font-size:13px}
 
 <section id="technicianDashboard" class="hidden">
 <div class="card"><h3>لوحة الفني</h3><p id="techWelcome"></p><p id="techSpecialty"></p><button class="secondary" type="button" onclick="logout()">تسجيل الخروج</button></div>
+
+<div class="card"><h3>بلاغاتي المسندة</h3>
+<button class="secondary" type="button" onclick="loadMyRequests()">تحديث بلاغاتي</button>
+<p id="myReqMsg"></p>
+<div id="myRequestsList"></div></div>
+
+<div class="card"><h3>مشاركة الموقع مع الإدارة</h3><p id="locationStatus" class="notice">مشاركة الموقع متوقفة.</p>
+<button class="secondary" type="button" onclick="startLocation()">بدء مشاركة الموقع</button><button class="stop" type="button" onclick="stopLocation()">إيقاف مشاركة الموقع</button></div>
+
 <div class="card"><h3>ملفي الشخصي</h3><img id="profilePreview" class="profile-photo" alt="صورة الفني">
 <input id="profilePhoto" type="file" accept="image/*" onchange="handlePhotoSelection()">
 <input id="profileName" placeholder="الاسم بالكامل"><input id="profilePhone" placeholder="رقم الموبايل"><input id="profileUsername" placeholder="اسم المستخدم">
 <input id="profileAddress" placeholder="العنوان"><input id="profileCity" placeholder="المدينة"><input id="profileExperience" type="number" min="0" placeholder="سنوات الخبرة">
 <textarea id="profileBio" placeholder="نبذة عن خبراتك"></textarea><h4>التخصصات</h4><div class="specialties" id="profileSpecialties"></div>
 <button id="saveProfileBtn" type="button" onclick="saveProfile()">حفظ الملف الشخصي</button><p id="profileMsg"></p></div>
-<div class="card"><h3>مشاركة الموقع مع الإدارة</h3><p id="locationStatus" class="notice">مشاركة الموقع متوقفة.</p>
-<button class="secondary" type="button" onclick="startLocation()">بدء مشاركة الموقع</button><button class="stop" type="button" onclick="stopLocation()">إيقاف مشاركة الموقع</button></div>
 </section>
-</main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 var SUPABASE_URL = "https://jakozzeeomgfphezticw.supabase.co";
@@ -138,6 +162,7 @@ function buildOptions() {
 }
 
 function safeText(v) { return (v === null || v === undefined || v === "") ? "—" : String(v); }
+function escHtml(v) { return safeText(v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 function stopLocation() { if (locationWatchId !== null && navigator.geolocation) navigator.geolocation.clearWatch(locationWatchId); locationWatchId = null; msg("locationStatus", "مشاركة الموقع متوقفة.", "notice"); }
 
 async function logout() {
@@ -225,6 +250,13 @@ async function enterApp(user) {
   $("profileAddress").value = tech.address || ""; $("profileCity").value = tech.city || ""; $("profileExperience").value = tech.years_experience != null ? tech.years_experience : "";
   $("profileBio").value = tech.bio || ""; $("profilePreview").src = tech.profile_photo_url || DEFAULT_AVATAR;
   setSelected("profileSpecialty", (tech.specialization || "").split(/[،,]/).map(function (x) { return x.trim(); }).filter(Boolean));
+  loadMyRequests();
+}
+
+function getTechName(id) {
+  if (!id) return "غير مسند";
+  var found = adminTechs.find(function (t) { return t.id === id; });
+  return found ? (found.full_name + " (" + found.specialization + ")") : "فني محدد";
 }
 
 async function loadTechnicians() {
@@ -235,7 +267,7 @@ async function loadTechnicians() {
   if (!adminTechs.length) return ($("techniciansList").textContent = "لا يوجد فنيون.");
   adminTechs.forEach(function (t) {
     var box = document.createElement("div"); box.className = "ticket";
-    box.innerHTML = "<h3>" + safeText(t.full_name) + "</h3><p>الموبايل: " + safeText(t.phone) + "</p><p>التخصص: " + safeText(t.specialization) + "</p><p class='status'>الحالة: " + safeText(t.approval_status) + (t.approval_status === "approved" ? (t.is_active ? " (نشط)" : " (موقوف)") : "") + "</p>";
+    box.innerHTML = "<h3>" + escHtml(t.full_name) + "</h3><p>الموبايل: " + escHtml(t.phone) + "</p><p>التخصص: " + escHtml(t.specialization) + "</p><p class='status'>الحالة: " + escHtml(t.approval_status) + (t.approval_status === "approved" ? (t.is_active ? " (نشط)" : " (موقوف)") : "") + "</p>";
     var act = document.createElement("div"); act.className = "actions";
     var b1 = document.createElement("button"); b1.type = "button";
     if (t.approval_status !== "approved") { b1.className = "approve"; b1.textContent = "اعتماد وتفعيل"; b1.onclick = function () { updateTechnician(t.id, "approved", true); }; }
@@ -254,26 +286,111 @@ async function loadTechnicians() {
 async function updateTechnician(id, status, active) {
   var res = await db.from("technicians").update({ approval_status: status, is_active: active }).eq("id", id);
   if (res.error) return msg("techMsg", "خطأ: " + res.error.message, "error");
-  msg("techMsg", "تم التحديث.", "success"); loadTechnicians();
+  msg("techMsg", "تم التحديث.", "success"); await loadTechnicians(); renderRequestsList();
 }
 
 async function loadRequests() {
   $("requests").textContent = "جاري التحميل...";
   var res = await db.from("maintenance_requests").select("*").order("created_at", { ascending: false }).limit(100);
   if (res.error) return ($("requests").textContent = "خطأ: " + res.error.message);
-  adminRequests = res.data || []; $("requests").innerHTML = "";
-  if (!adminRequests.length) return ($("requests").textContent = "لا توجد بلاغات.");
-  adminRequests.forEach(function (r) {
-    var box = document.createElement("div"); box.className = "ticket";
-    box.innerHTML = "<h3>فرع: " + safeText(r.branch_name) + "</h3><p>العطل: " + safeText(r.problem_type) + " | الأولوية: " + safeText(r.priority) + "</p><p>" + safeText(r.description) + "</p><small>" + (r.created_at ? new Date(r.created_at).toLocaleString("ar-EG") : "—") + "</small>";
-    $("requests").appendChild(box);
-  });
+  adminRequests = res.data || [];
+  renderRequestsList();
   renderMetrics();
 }
 
+function renderRequestsList() {
+  var filter = $("statusFilter") ? $("statusFilter").value : "all";
+  var list = adminRequests.filter(function (r) {
+    var st = r.status || "جديد";
+    return filter === "all" || st === filter;
+  });
+  $("requests").innerHTML = "";
+  if (!list.length) return ($("requests").textContent = "لا توجد بلاغات مطابقة.");
+
+  var activeTechs = adminTechs.filter(function (t) { return t.approval_status === "approved" && t.is_active === true; });
+
+  list.forEach(function (r) {
+    var st = r.status || "جديد";
+    var box = document.createElement("div"); box.className = "ticket";
+    var techOptions = '<option value="">-- اختر الفني المختص --</option>' + activeTechs.map(function (t) {
+      var sel = (r.assigned_technician_id === t.id) ? " selected" : "";
+      return '<option value="' + t.id + '"' + sel + '>' + escHtml(t.full_name) + ' (' + escHtml(t.specialization) + ')</option>';
+    }).join("");
+
+    var reportHtml = r.technical_report ? ('<div class="report-box"><strong>التقرير الفني:</strong>\n' + escHtml(r.technical_report) + (r.technician_notes ? ('\n<strong>ملاحظات الفني:</strong> ' + escHtml(r.technician_notes)) : '') + '</div>') : '';
+
+    box.innerHTML =
+      "<h3>فرع: " + escHtml(r.branch_name) + "</h3>" +
+      "<p>العطل: " + escHtml(r.problem_type) + " | الأولوية: <strong>" + escHtml(r.priority) + "</strong></p>" +
+      "<p>" + escHtml(r.description) + "</p>" +
+      "<div class='status'>الحالة: " + escHtml(st) + " | الفني: " + escHtml(getTechName(r.assigned_technician_id)) + "</div>" +
+      reportHtml +
+      "<small>" + (r.created_at ? new Date(r.created_at).toLocaleString("ar-EG") : "—") + "</small>";
+
+    if (st !== "مغلق") {
+      var assignRow = document.createElement("div");
+      assignRow.innerHTML = '<select id="sel_' + r.id + '">' + techOptions + '</select>';
+      var btnAssign = document.createElement("button"); btnAssign.type = "button"; btnAssign.className = "primary"; btnAssign.textContent = r.assigned_technician_id ? "تغيير الفني وإعادة الإسناد" : "إسناد البلاغ للفني";
+      btnAssign.onclick = function () { assignRequest(r.id); };
+      assignRow.appendChild(btnAssign);
+      box.appendChild(assignRow);
+    }
+
+    if (st === "بانتظار الاعتماد") {
+      var revDiv = document.createElement("div");
+      revDiv.innerHTML = '<input id="rev_' + r.id + '" placeholder="ملاحظات الإدارة على الاعتماد أو الاستكمال (اختياري)">';
+      var act = document.createElement("div"); act.className = "actions";
+      var btnClose = document.createElement("button"); btnClose.type = "button"; btnClose.className = "approve"; btnClose.textContent = "اعتماد التقرير وإغلاق البلاغ";
+      btnClose.onclick = function () { reviewRequest(r.id, "مغلق"); };
+      var btnBack = document.createElement("button"); btnBack.type = "button"; btnBack.className = "stop"; btnBack.textContent = "إرجاع للفني للاستكمال";
+      btnBack.onclick = function () { reviewRequest(r.id, "جاري التنفيذ"); };
+      act.appendChild(btnClose); act.appendChild(btnBack);
+      revDiv.appendChild(act);
+      box.appendChild(revDiv);
+    }
+
+    $("requests").appendChild(box);
+  });
+}
+
+async function assignRequest(reqId) {
+  var sel = $("sel_" + reqId);
+  var techId = sel ? sel.value : "";
+  if (!techId) return msg("reqAdminMsg", "اختر الفني أولاً.", "error");
+  msg("reqAdminMsg", "جاري إسناد البلاغ...", "notice");
+  var res = await db.from("maintenance_requests").update({
+    assigned_technician_id: techId,
+    status: "تم الإسناد",
+    assigned_at: new Date().toISOString()
+  }).eq("id", reqId);
+  if (res.error) return msg("reqAdminMsg", "خطأ: " + res.error.message, "error");
+  msg("reqAdminMsg", "تم إسناد البلاغ للفني بنجاح.", "success");
+  loadRequests();
+}
+
+async function reviewRequest(reqId, newStatus) {
+  var notesEl = $("rev_" + reqId);
+  var notes = notesEl ? notesEl.value.trim() : "";
+  var updateData = { status: newStatus, admin_review_notes: notes || null };
+  if (newStatus === "مغلق") updateData.closed_at = new Date().toISOString();
+  msg("reqAdminMsg", "جاري تحديث حالة البلاغ...", "notice");
+  var res = await db.from("maintenance_requests").update(updateData).eq("id", reqId);
+  if (res.error) return msg("reqAdminMsg", "خطأ: " + res.error.message, "error");
+  msg("reqAdminMsg", newStatus === "مغلق" ? "تم اعتماد التقرير وإغلاق البلاغ نهائياً." : "تم إرجاع البلاغ للفني للاستكمال.", "success");
+  loadRequests();
+}
+
 function renderMetrics() {
-  var urgent = adminRequests.filter(function (r) { return String(r.priority || "").indexOf("عاجلة") !== -1; }).length;
-  $("metrics").innerHTML = [["إجمالي البلاغات", adminRequests.length], ["بلاغات عاجلة", urgent], ["الفنيون", adminTechs.length]].map(function (p) {
+  var urgent = adminRequests.filter(function (r) { return String(r.priority || "").indexOf("عاجلة") !== -1 && r.status !== "مغلق"; }).length;
+  var pendingReview = adminRequests.filter(function (r) { return r.status === "بانتظار الاعتماد"; }).length;
+  var open = adminRequests.filter(function (r) { return r.status !== "مغلق"; }).length;
+  $("metrics").innerHTML = [
+    ["إجمالي البلاغات", adminRequests.length],
+    ["بلاغات مفتوحة", open],
+    ["عاجلة مفتوحة", urgent],
+    ["بانتظار اعتمادك", pendingReview],
+    ["الفنيون", adminTechs.length]
+  ].map(function (p) {
     return '<div class="metric"><div class="muted">' + p[0] + '</div><h2>' + p[1] + '</h2></div>';
   }).join("");
 }
@@ -285,23 +402,89 @@ async function createRequest() {
   if (!branch || !description) return msg("saveMsg", "اكتب الفرع ووصف العطل.", "error");
   $("saveBtn").disabled = true;
   try {
-    var res = await db.from("maintenance_requests").insert({ branch_name: branch, problem_type: $("type").value, priority: $("priority").value, description: description });
+    var res = await db.from("maintenance_requests").insert({ branch_name: branch, problem_type: $("type").value, priority: $("priority").value, description: description, status: "جديد" });
     if (res.error) throw res.error;
     $("branch").value = $("description").value = ""; msg("saveMsg", "تم حفظ البلاغ.", "success"); loadRequests();
   } catch (e) { msg("saveMsg", "خطأ: " + (e.message || e), "error"); }
   finally { $("saveBtn").disabled = false; }
 }
 
+// دوال الفني لبلاغاته والتقرير الفني
+async function loadMyRequests() {
+  if (!currentTech) return;
+  $("myRequestsList").textContent = "جاري تحميل بلاغاتك...";
+  var res = await db.from("maintenance_requests").select("*").eq("assigned_technician_id", currentTech.id).order("created_at", { ascending: false });
+  if (res.error) return ($("myRequestsList").textContent = "خطأ: " + res.error.message);
+  var list = res.data || [];
+  $("myRequestsList").innerHTML = "";
+  if (!list.length) return ($("myRequestsList").textContent = "لا توجد بلاغات مسندة إليك حالياً.");
+
+  list.forEach(function (r) {
+    var st = r.status || "تم الإسناد";
+    var box = document.createElement("div"); box.className = "ticket";
+    var adminNote = r.admin_review_notes ? ('<div class="notice"><strong>ملاحظة الإدارة:</strong> ' + escHtml(r.admin_review_notes) + '</div>') : '';
+    box.innerHTML =
+      "<h3>فرع: " + escHtml(r.branch_name) + "</h3>" +
+      "<p>العطل: " + escHtml(r.problem_type) + " | الأولوية: <strong>" + escHtml(r.priority) + "</strong></p>" +
+      "<p>" + escHtml(r.description) + "</p>" +
+      "<div class='status'>الحالة الحالية: " + escHtml(st) + "</div>" +
+      adminNote;
+
+    if (st === "تم الإسناد") {
+      var bStart = document.createElement("button"); bStart.type = "button"; bStart.className = "primary"; bStart.textContent = "استلام وبدء التنفيذ";
+      bStart.onclick = function () { startTechWork(r.id); };
+      box.appendChild(bStart);
+    }
+
+    if (st === "تم الإسناد" || st === "جاري التنفيذ") {
+      var form = document.createElement("div");
+      form.innerHTML =
+        '<textarea id="rep_' + r.id + '" rows="3" placeholder="اكتب التقرير الفني: ما تم فحصه وإصلاحه وقطع الغيار المستخدمة...">' + escHtml(r.technical_report || "") + '</textarea>' +
+        '<input id="not_' + r.id + '" placeholder="ملاحظات إضافية (اختياري)" value="' + escHtml(r.technician_notes || "") + '">';
+      var bSubmit = document.createElement("button"); bSubmit.type = "button"; bSubmit.className = "approve"; bSubmit.textContent = "إنهاء العمل وإرسال التقرير للاعتماد";
+      bSubmit.onclick = function () { submitTechReport(r.id); };
+      form.appendChild(bSubmit);
+      box.appendChild(form);
+    } else if (r.technical_report) {
+      box.innerHTML += '<div class="report-box"><strong>التقرير المرسل:</strong>\n' + escHtml(r.technical_report) + '</div>';
+    }
+
+    $("myRequestsList").appendChild(box);
+  });
+}
+
+async function startTechWork(reqId) {
+  msg("myReqMsg", "جاري تحديث الحالة...", "notice");
+  var res = await db.from("maintenance_requests").update({ status: "جاري التنفيذ", started_at: new Date().toISOString() }).eq("id", reqId);
+  if (res.error) return msg("myReqMsg", "خطأ: " + res.error.message, "error");
+  msg("myReqMsg", "تم تسجيل بدء التنفيذ.", "success");
+  loadMyRequests();
+}
+
+async function submitTechReport(reqId) {
+  var report = $("rep_" + reqId) ? $("rep_" + reqId).value.trim() : "";
+  var notes = $("not_" + reqId) ? $("not_" + reqId).value.trim() : "";
+  if (!report) return msg("myReqMsg", "اكتب التقرير الفني أولاً قبل الإرسال.", "error");
+  msg("myReqMsg", "جاري إرسال التقرير الفني...", "notice");
+  var res = await db.from("maintenance_requests").update({
+    technical_report: report,
+    technician_notes: notes || null,
+    status: "بانتظار الاعتماد",
+    completed_at: new Date().toISOString()
+  }).eq("id", reqId);
+  if (res.error) return msg("myReqMsg", "خطأ: " + res.error.message, "error");
+  msg("myReqMsg", "تم إرسال التقرير الفني للإدارة بنجاح.", "success");
+  loadMyRequests();
 async function askAI() {
   var q = $("aiQuestion").value.trim();
   if (!q) return msg("aiMsg", "اكتب سؤالك.", "error");
   $("askAiBtn").disabled = true; msg("aiMsg", "جاري التحليل...", "notice");
-  $("aiLog").innerHTML += '<div class="chat-msg user-msg">' + q.replace(/</g, "&lt;") + '</div>';
+  $("aiLog").innerHTML += '<div class="chat-msg user-msg">' + escHtml(q) + '</div>';
   try {
     var fnRes = await db.functions.invoke("ai-assistant", { body: { message: q, history: [], context: { maintenance_requests: adminRequests, technicians: adminTechs } } });
     if (fnRes.error) throw fnRes.error;
     var reply = (fnRes.data && (fnRes.data.reply || fnRes.data.error)) || "لا يوجد رد.";
-    $("aiLog").innerHTML += '<div class="chat-msg bot-msg">' + String(reply).replace(/</g, "&lt;") + '</div>';
+    $("aiLog").innerHTML += '<div class="chat-msg bot-msg">' + escHtml(reply) + '</div>';
     $("aiQuestion").value = ""; msg("aiMsg", "تم الرد.", "success");
   } catch (e) { msg("aiMsg", "خطأ: " + (e.message || e), "error"); }
   finally { $("askAiBtn").disabled = false; }

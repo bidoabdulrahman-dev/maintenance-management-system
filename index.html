@@ -10,7 +10,7 @@
 <style>
 :root{--dark:#1e293b;--mid:#334155;--blue:#1565c0;--green:#2e7d32;--red:#c62828;--orange:#ef6c00;--bg:#f1f5f9}
 *{box-sizing:border-box}
-body{font-family:'Cairo',Arial,sans-serif;background:var(--bg);margin:0;padding-bottom:88px;color:#1e293b}
+body{font-family:'Cairo',Arial,sans-serif;background:var(--bg);margin:0;padding-bottom:92px;color:#1e293b}
 header{background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;padding:18px 16px;text-align:center;box-shadow:0 4px 14px rgba(15,23,42,.15)}
 header h2{margin:0 0 4px;font-size:21px}
 header div{font-size:13px;opacity:.88}
@@ -29,6 +29,7 @@ button:disabled{opacity:.55}
 .status{padding:6px 10px;border-radius:8px;display:inline-block;background:#e2e8f0;color:#0f172a;font-weight:700;margin:6px 0;font-size:13px}
 .report-box{background:#f8fafc;border-right:4px solid var(--blue);padding:11px;border-radius:8px;margin:8px 0;white-space:pre-wrap}
 .ticket{border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin:12px 0;background:#fff}
+.ticket.unread{border-right:4px solid var(--orange);background:#fffaf0}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .specialties{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .specialties label{background:#f1f5f9;padding:9px;border-radius:9px;display:flex;align-items:center;font-size:14px}
@@ -46,6 +47,10 @@ small,.muted{color:#64748b;font-size:13px}
 .bottom-nav.tech-nav{grid-template-columns:repeat(3,1fr)}
 .nav-btn{margin:0;padding:8px 4px;background:transparent;color:#475569;font-size:12px;border-radius:9px;line-height:1.3}
 .nav-btn.active{background:#dbeafe;color:#1565c0;font-weight:700}
+.bell-fab{position:fixed;bottom:76px;left:16px;width:54px;height:54px;border-radius:50%;background:#0f172a;color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(15,23,42,.28);z-index:1001;padding:0;margin:0}
+.bell-badge{position:absolute;top:-4px;right:-4px;background:#dc2626;color:#fff;font-size:11px;font-weight:700;min-width:22px;height:22px;padding:0 5px;border-radius:999px;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+.notif-modal{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:1002;display:flex;align-items:flex-end;justify-content:center;padding:12px}
+.notif-sheet{background:#fff;width:100%;max-width:640px;max-height:82vh;overflow:auto;border-radius:18px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 @media(max-width:560px){.actions,.specialties{grid-template-columns:1fr}.nav-btn{font-size:11px;padding:8px 2px}}
 </style>
 </head>
@@ -55,6 +60,26 @@ small,.muted{color:#64748b;font-size:13px}
   <div>Fawry Plus Maintenance Management System</div>
   <button id="enableNotifBtn" type="button" onclick="enableMobileNotifications()" style="max-width:260px;margin-top:10px;background:#ef6c00">تفعيل إشعارات الموبايل</button>
 </header>
+
+<button id="globalBellBtn" type="button" class="bell-fab hidden" onclick="toggleNotifDrawer()" title="الإشعارات">
+  🔔
+  <span id="globalBellBadge" class="bell-badge hidden">0</span>
+</button>
+
+<div id="notifDrawerModal" class="notif-modal hidden" onclick="if(event.target===this)toggleNotifDrawer()">
+  <div class="notif-sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <h3 style="margin:0">الإشعارات</h3>
+      <button type="button" class="secondary" style="width:auto;padding:8px 14px;margin:0" onclick="toggleNotifDrawer()">إغلاق</button>
+    </div>
+    <div class="actions" style="margin-top:8px">
+      <button type="button" class="primary" onclick="markAllNotificationsRead()">تعليم الكل كمقروء</button>
+      <button type="button" class="secondary" onclick="loadNotifications(currentRole)">تحديث</button>
+    </div>
+    <div id="globalNotifList"></div>
+  </div>
+</div>
+
 <main>
 <div id="systemMessage" class="notice">جاري التحميل...</div>
 <section class="card" id="login">
@@ -82,7 +107,7 @@ small,.muted{color:#64748b;font-size:13px}
 
 <section id="dashboard" class="hidden">
 <div class="card" id="admCard_header"><h3>لوحة تحكم الإدارة</h3><p id="welcome"></p><button class="secondary" type="button" onclick="logout()">تسجيل الخروج</button></div>
-<div class="card" id="admCard_notifs"><h3>إشعارات الإدارة</h3><button class="secondary" type="button" onclick="loadNotifications('admin')">تحديث الإشعارات</button><div id="adminNotifList"></div></div>
+<div class="card" id="admCard_notifs"><h3>آخر إشعارات الإدارة</h3><div class="actions"><button class="primary" type="button" onclick="markAllNotificationsRead()">تعليم الكل كمقروء</button><button class="secondary" type="button" onclick="loadNotifications('admin')">تحديث الإشعارات</button></div><div id="adminNotifList"></div></div>
 <div class="card" id="admCard_metrics"><h3>ملخص الصيانة</h3><div class="grid" id="metrics"></div><button class="secondary" type="button" onclick="refreshAdminData()">تحديث البيانات</button></div>
 
 <div class="card hidden" id="admCard_create"><h3>إنشاء بلاغ صيانة</h3>
@@ -104,6 +129,12 @@ small,.muted{color:#64748b;font-size:13px}
 <p id="reqAdminMsg"></p>
 <div id="requests"></div></div>
 
+<div class="card hidden" id="admCard_adminRole"><h3>إضافة / ترقية مسؤول إداري</h3>
+<p class="muted">أدخل البريد الإلكتروني المسجل في النظام لمنحه صلاحيات الإدارة.</p>
+<input id="newAdminEmail" type="email" placeholder="البريد الإلكتروني للمسؤول الجديد">
+<button class="primary" id="promoteAdminBtn" type="button" onclick="promoteAdminUser()">منح صلاحية الإدارة</button>
+<p id="promoteAdminMsg"></p></div>
+
 <div class="card hidden" id="admCard_techs"><h3>إدارة الفنيين</h3><button class="secondary" type="button" onclick="loadTechnicians()">تحديث الفنيين</button><div id="techniciansList"></div><p id="techMsg"></p></div>
 <div class="card hidden" id="admCard_locs"><h3>مواقع الفنيين المباشرة</h3><button class="secondary" type="button" onclick="loadTechnicianLocations()">تحديث المواقع</button><p id="locAdminMsg"></p><div id="technicianLocationsList"></div></div>
 
@@ -115,7 +146,7 @@ small,.muted{color:#64748b;font-size:13px}
 <nav class="bottom-nav admin-nav" id="adminBottomNav">
   <button type="button" class="nav-btn active" id="admTab_home" onclick="switchAdminView('home')">الرئيسية</button>
   <button type="button" class="nav-btn" id="admTab_requests" onclick="switchAdminView('requests')">البلاغات</button>
-  <button type="button" class="nav-btn" id="admTab_team" onclick="switchAdminView('team')">الفنيون والمواقع</button>
+  <button type="button" class="nav-btn" id="admTab_team" onclick="switchAdminView('team')">الفريق والمواقع</button>
   <button type="button" class="nav-btn" id="admTab_ai" onclick="switchAdminView('ai')">المساعد الذكي</button>
 </nav>
 </section>
@@ -133,7 +164,7 @@ small,.muted{color:#64748b;font-size:13px}
 <p id="myReqMsg"></p>
 <div id="myRequestsList"></div></div>
 
-<div class="card hidden" id="techCard_notifs"><h3>إشعاراتي</h3><button class="secondary" type="button" onclick="loadNotifications('technician')">تحديث الإشعارات</button><div id="techNotifList"></div></div>
+<div class="card hidden" id="techCard_notifs"><h3>إشعاراتي</h3><div class="actions"><button class="primary" type="button" onclick="markAllNotificationsRead()">تعليم الكل كمقروء</button><button class="secondary" type="button" onclick="loadNotifications('technician')">تحديث الإشعارات</button></div><div id="techNotifList"></div></div>
 
 <div class="card hidden" id="techCard_location"><h3>مشاركة الموقع مع الإدارة</h3><p id="locationStatus" class="notice">مشاركة الموقع متوقفة.</p>
 <button class="secondary" type="button" onclick="startLocation()">بدء مشاركة الموقع</button><button class="stop" type="button" onclick="stopLocation()">إيقاف مشاركة الموقع</button></div>
@@ -158,7 +189,7 @@ var SUPABASE_URL = "https://jakozzeeomgfphezticw.supabase.co";
 var SUPABASE_KEY = "sb_publishable_CbNZXmPEeN8Dzl7AC1RAbw_fB0Wty6e";
 var DEFAULT_AVATAR = "https://placehold.co/110x110?text=Profile";
 var specialties = ["كهرباء","سباكة","تكييف وتبريد","نقاشة ودهانات","نجارة","سيراميك وأرضيات","محارة وأعمال مدنية","زجاج وألوميتال","إنذار ومكافحة حريق","تيار خفيف وشبكات","مصاعد","ميكانيكا ومضخات","نظافة","أمن وسلامة","أخرى"];
-var db = null, currentUser = null, currentTech = null, locationWatchId = null, adminRequests = [], adminTechs = [], notifChannel = null;
+var db = null, currentUser = null, currentTech = null, currentRole = null, locationWatchId = null, adminRequests = [], adminTechs = [], notifChannel = null;
 
 function $(id) { return document.getElementById(id); }
 function msg(id, text, type) { var el = $(id); if (el) { el.textContent = text; el.className = type || ""; } }
@@ -170,16 +201,18 @@ function showOnly(id) {
     if ($(s)) $(s).classList.add("hidden");
   });
   if ($(id)) $(id).classList.remove("hidden");
+  var showBell = (id === "dashboard" || id === "technicianDashboard");
+  if ($("globalBellBtn")) $("globalBellBtn").classList.toggle("hidden", !showBell);
 }
 
 function switchAdminView(view) {
   var map = {
     home: ["admCard_header", "admCard_notifs", "admCard_metrics"],
     requests: ["admCard_create", "admCard_list"],
-    team: ["admCard_techs", "admCard_locs"],
+    team: ["admCard_adminRole", "admCard_techs", "admCard_locs"],
     ai: ["admCard_ai"]
   };
-  var allCards = ["admCard_header", "admCard_notifs", "admCard_metrics", "admCard_create", "admCard_list", "admCard_techs", "admCard_locs", "admCard_ai"];
+  var allCards = ["admCard_header", "admCard_notifs", "admCard_metrics", "admCard_create", "admCard_list", "admCard_adminRole", "admCard_techs", "admCard_locs", "admCard_ai"];
   allCards.forEach(function (id) { if ($(id)) $(id).classList.add("hidden"); });
   (map[view] || map.home).forEach(function (id) { if ($(id)) $(id).classList.remove("hidden"); });
   ["home", "requests", "team", "ai"].forEach(function (k) {
@@ -228,7 +261,7 @@ async function logout() {
   stopLocation();
   if (notifChannel && db) { try { db.removeChannel(notifChannel); } catch (e) {} notifChannel = null; }
   try { if (db) await db.auth.signOut(); } catch (e) {}
-  currentUser = currentTech = null;
+  currentUser = currentTech = currentRole = null;
   if ($("password")) $("password").value = "";
   showOnly("login");
   system("تم تسجيل الخروج.", "success");
@@ -284,6 +317,7 @@ async function handleSignup() {
   var adminRes = await db.rpc("current_user_is_admin");
   if (adminRes.error) { showOnly("login"); return msg("loginMsg", "خطأ صلاحيات: " + adminRes.error.message, "error"); }
   if (adminRes.data === true) {
+    currentRole = "admin";
     showOnly("dashboard"); switchAdminView("home"); system("مرحباً بالإدارة.", "success");
     $("welcome").textContent = "مرحباً بالإدارة — " + safeText(user.email);
     loadNotifications("admin"); subscribeLiveNotifications("admin");
@@ -303,6 +337,7 @@ async function handleSignup() {
     $("waitingNotice").textContent = tech.approval_status === "rejected" ? "تم رفض الطلب." : (tech.approval_status !== "approved" ? "حسابك بانتظار موافقة الإدارة." : "حسابك موقوف حالياً.");
     return;
   }
+  currentRole = "technician";
   showOnly("technicianDashboard"); switchTechView("tasks"); system("تم الدخول لحساب الفني.", "success");
   $("techWelcome").textContent = "مرحباً " + safeText(tech.full_name);
   $("techSpecialty").textContent = "التخصصات: " + safeText(tech.specialization);
@@ -312,6 +347,19 @@ async function handleSignup() {
   setSelected("profileSpecialty", (tech.specialization || "").split(/[،,]/).map(function (x) { return x.trim(); }).filter(Boolean));
   loadNotifications("technician"); subscribeLiveNotifications("technician");
   loadMyRequests();
+}
+
+async function promoteAdminUser() {
+  var email = $("newAdminEmail") ? $("newAdminEmail").value.trim() : "";
+  if (!email) return msg("promoteAdminMsg", "اكتب البريد الإلكتروني أولاً.", "error");
+  $("promoteAdminBtn").disabled = true; msg("promoteAdminMsg", "جاري منح صلاحية الإدارة...", "notice");
+  try {
+    var res = await db.rpc("promote_user_to_admin", { p_email: email });
+    if (res.error) throw res.error;
+    if (res.data === "NOT_FOUND") msg("promoteAdminMsg", "لا يوجد حساب مسجل بهذا البريد الإلكتروني. اطلب منه إنشاء حساب أولاً.", "error");
+    else { $("newAdminEmail").value = ""; msg("promoteAdminMsg", "تم منح صلاحية الإدارة بنجاح!", "success"); }
+  } catch (e) { msg("promoteAdminMsg", "خطأ: " + (e.message || e), "error"); }
+  finally { $("promoteAdminBtn").disabled = false; }
 }
 
 function getTechName(id) {
@@ -391,38 +439,44 @@ function renderRequestsList() {
       btnBack.onclick = function () { reviewRequest(r.id, "جاري التنفيذ"); };
       act.appendChild(btnClose); act.appendChild(btnBack); revDiv.appendChild(act); box.appendChild(revDiv);
     }
+    var histBtn = document.createElement("button"); histBtn.type = "button"; histBtn.className = "secondary"; histBtn.textContent = "سجل حركة البلاغ";
+    histBtn.onclick = function () { toggleRequestHistory(r.id); };
+    var histBox = document.createElement("div"); histBox.id = "hist_" + r.id; histBox.className = "report-box hidden";
+    box.appendChild(histBtn); box.appendChild(histBox);
     $("requests").appendChild(box);
   });
+}
+
+async function toggleRequestHistory(reqId) {
+  var box = $("hist_" + reqId); if (!box) return;
+  if (!box.classList.contains("hidden")) { box.classList.add("hidden"); return; }
+  box.classList.remove("hidden"); box.textContent = "جاري تحميل سجل الحركة...";
+  var res = await db.from("request_history").select("*").eq("request_id", reqId).order("created_at", { ascending: true });
+  if (res.error) return (box.textContent = "خطأ: " + res.error.message);
+  var rows = res.data || [];
+  if (!rows.length) return (box.textContent = "لا توجد حركات مسجلة لهذا البلاغ بعد.");
+  box.innerHTML = rows.map(function (h) {
+    var time = h.created_at ? new Date(h.created_at).toLocaleString("ar-EG") : "—";
+    return "• <strong>" + escHtml(h.action_type) + "</strong> (" + time + ")" + (h.notes ? ("\n  " + escHtml(h.notes)) : "");
+  }).join("\n\n");
 }
 
 async function assignRequest(reqId) {
   var sel = $("sel_" + reqId), techId = sel ? sel.value : "";
   if (!techId) return msg("reqAdminMsg", "اختر الفني أولاً.", "error");
   msg("reqAdminMsg", "جاري إسناد البلاغ...", "notice");
-  var res = await db.from("maintenance_requests").update({ assigned_technician_id: techId, status: "تم الإسناد", assigned_at: new Date().toISOString() }).eq("id", reqId);
+  var res = await db.from("maintenance_requests").update({ assigned_technician_id: techId, status: "تم الإسناد" }).eq("id", reqId);
   if (res.error) return msg("reqAdminMsg", "خطأ: " + res.error.message, "error");
-  var techObj = adminTechs.find(function (t) { return t.id === techId; });
-  var reqObj = adminRequests.find(function (r) { return r.id === reqId; });
-  if (techObj && techObj.auth_user_id) {
-    await sendAppNotification(techObj.auth_user_id, "technician", "بلاغ صيانة جديد مسند إليك", "فرع: " + (reqObj ? reqObj.branch_name : "") + " — " + (reqObj ? reqObj.problem_type : ""), reqId);
-  }
   msg("reqAdminMsg", "تم إسناد البلاغ للفني بنجاح.", "success"); loadRequests();
 }
 
 async function reviewRequest(reqId, newStatus) {
   var notesEl = $("rev_" + reqId), notes = notesEl ? notesEl.value.trim() : "";
-  var updateData = { status: newStatus, admin_review_notes: notes || null };
-  if (newStatus === "مغلق") updateData.closed_at = new Date().toISOString();
   msg("reqAdminMsg", "جاري تحديث حالة البلاغ...", "notice");
-  var res = await db.from("maintenance_requests").update(updateData).eq("id", reqId);
+  var res = await db.from("maintenance_requests").update({ status: newStatus, admin_review_notes: notes || null }).eq("id", reqId);
   if (res.error) return msg("reqAdminMsg", "خطأ: " + res.error.message, "error");
-  var reqObj = adminRequests.find(function (r) { return r.id === reqId; });
-  var techObj = reqObj ? adminTechs.find(function (t) { return t.id === reqObj.assigned_technician_id; }) : null;
-  if (techObj && techObj.auth_user_id) {
-    await sendAppNotification(techObj.auth_user_id, "technician", newStatus === "مغلق" ? "تم اعتماد التقرير وإغلاق البلاغ" : "مطلوب استكمال البلاغ", "فرع: " + (reqObj ? reqObj.branch_name : "") + (notes ? (" — ملاحظة الإدارة: " + notes) : ""), reqId);
-  }
   msg("reqAdminMsg", newStatus === "مغلق" ? "تم اعتماد التقرير وإغلاق البلاغ نهائياً." : "تم إرجاع البلاغ للفني للاستكمال.", "success"); loadRequests();
-  }
+      }
   function renderMetrics() {
   var urgent = adminRequests.filter(function (r) { return String(r.priority || "").indexOf("عاجلة") !== -1 && r.status !== "مغلق"; }).length;
   var pendingReview = adminRequests.filter(function (r) { return r.status === "بانتظار الاعتماد"; }).length;
@@ -492,9 +546,8 @@ async function loadMyRequests() {
 
 async function startTechWork(reqId) {
   msg("myReqMsg", "جاري تحديث الحالة...", "notice");
-  var res = await db.from("maintenance_requests").update({ status: "جاري التنفيذ", started_at: new Date().toISOString() }).eq("id", reqId);
+  var res = await db.from("maintenance_requests").update({ status: "جاري التنفيذ" }).eq("id", reqId);
   if (res.error) return msg("myReqMsg", "خطأ: " + res.error.message, "error");
-  if (currentUser) await sendAppNotification(currentUser.id, "admin", "بدء تنفيذ بلاغ — " + (currentTech ? currentTech.full_name : ""), "بدأ الفني تنفيذ البلاغ ميدانياً.", reqId);
   msg("myReqMsg", "تم تسجيل بدء التنفيذ.", "success"); loadMyRequests();
 }
 
@@ -502,10 +555,15 @@ async function submitTechReport(reqId) {
   var report = $("rep_" + reqId) ? $("rep_" + reqId).value.trim() : "", notes = $("not_" + reqId) ? $("not_" + reqId).value.trim() : "";
   if (!report) return msg("myReqMsg", "اكتب التقرير الفني أولاً قبل الإرسال.", "error");
   msg("myReqMsg", "جاري إرسال التقرير الفني...", "notice");
-  var res = await db.from("maintenance_requests").update({ technical_report: report, technician_notes: notes || null, status: "بانتظار الاعتماد", completed_at: new Date().toISOString() }).eq("id", reqId);
+  var res = await db.from("maintenance_requests").update({ technical_report: report, technician_notes: notes || null, status: "بانتظار الاعتماد" }).eq("id", reqId);
   if (res.error) return msg("myReqMsg", "خطأ: " + res.error.message, "error");
-  if (currentUser) await sendAppNotification(currentUser.id, "admin", "تقرير فني بانتظار الاعتماد — " + (currentTech ? currentTech.full_name : ""), "تم رفع التقرير الفني وجاهز للمراجعة والاعتماد.", reqId);
   msg("myReqMsg", "تم إرسال التقرير الفني للإدارة بنجاح.", "success"); loadMyRequests();
+}
+
+function toggleNotifDrawer() {
+  var modal = $("notifDrawerModal"); if (!modal) return;
+  modal.classList.toggle("hidden");
+  if (!modal.classList.contains("hidden") && currentRole) loadNotifications(currentRole);
 }
 
 async function enableMobileNotifications() {
@@ -531,25 +589,46 @@ async function showDevicePopup(title, body) {
   } catch (e) {}
 }
 
-async function sendAppNotification(recipientUserId, role, title, body, requestId) {
-  if (!recipientUserId) return;
-  await db.from("notifications").insert({ recipient_user_id: recipientUserId, recipient_role: role, title: title, body: body, request_id: requestId || null });
+function renderNotifItems(containerId, list) {
+  var box = $(containerId); if (!box) return;
+  box.innerHTML = list.length ? "" : "<p class='muted'>لا توجد إشعارات حالياً.</p>";
+  list.forEach(function (n) {
+    var d = document.createElement("div");
+    d.className = "ticket" + (n.is_read === false ? " unread" : "");
+    d.innerHTML = "<strong>" + escHtml(n.title) + "</strong><p>" + escHtml(n.body) + "</p><small>" + new Date(n.created_at).toLocaleString("ar-EG") + (n.is_read === false ? " • جديد" : "") + "</small>";
+    d.onclick = function () { if (n.is_read === false) markOneNotificationRead(n.id); };
+    box.appendChild(d);
+  });
 }
 
 async function loadNotifications(role) {
-  var box = $(role === "admin" ? "adminNotifList" : "techNotifList");
-  if (!box || !currentUser) return;
-  var q = db.from("notifications").select("*").order("created_at", { ascending: false }).limit(15);
+  if (!role || !currentUser) return;
+  var q = db.from("notifications").select("*").order("created_at", { ascending: false }).limit(20);
   q = role === "admin" ? q.eq("recipient_role", "admin") : q.eq("recipient_user_id", currentUser.id);
   var res = await q;
-  if (res.error) return (box.textContent = "خطأ: " + res.error.message);
+  if (res.error) return;
   var list = res.data || [];
-  box.innerHTML = list.length ? "" : "<p class='muted'>لا توجد إشعارات حالياً.</p>";
-  list.forEach(function (n) {
-    var d = document.createElement("div"); d.className = "ticket";
-    d.innerHTML = "<strong>" + escHtml(n.title) + "</strong><p>" + escHtml(n.body) + "</p><small>" + new Date(n.created_at).toLocaleString("ar-EG") + "</small>";
-    box.appendChild(d);
-  });
+  var unread = list.filter(function (n) { return n.is_read === false; }).length;
+  var badge = $("globalBellBadge");
+  if (badge) {
+    badge.textContent = unread > 99 ? "99+" : String(unread);
+    badge.classList.toggle("hidden", unread === 0);
+  }
+  renderNotifItems(role === "admin" ? "adminNotifList" : "techNotifList", list);
+  renderNotifItems("globalNotifList", list);
+}
+
+async function markOneNotificationRead(id) {
+  await db.from("notifications").update({ is_read: true }).eq("id", id);
+  if (currentRole) loadNotifications(currentRole);
+}
+
+async function markAllNotificationsRead() {
+  if (!currentRole || !currentUser) return;
+  var q = db.from("notifications").update({ is_read: true }).eq("is_read", false);
+  q = currentRole === "admin" ? q.eq("recipient_role", "admin") : q.eq("recipient_user_id", currentUser.id);
+  await q;
+  loadNotifications(currentRole);
 }
 
 function subscribeLiveNotifications(role) {

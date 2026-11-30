@@ -1,1 +1,471 @@
+<!DOCTYPE html>
 
+<html lang="ar" dir="rtl">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Fawry Plus</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+
+:root{--fawry-yellow:#FFD300;--fawry-blue:#006F99;--fawry-dark:#0b1f33;--ink:#0f172a;--muted:#64748b;--bg:#f4f7fb;--card:#ffffff;--line:#e2e8f0;--green:#16a34a;--red:#dc2626;--orange:#ea580c;--ai:#4338ca}
+
+*{box-sizing:border-box}
+
+body{font-family:'Cairo',sans-serif;background:var(--bg);margin:0;padding-bottom:88px;color:var(--ink)}
+
+.app-header{background:linear-gradient(120deg,var(--fawry-dark),var(--fawry-blue));color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 6px 20px rgba(11,31,51,.16);position:sticky;top:0;z-index:500}
+
+.brand{display:flex;align-items:center;gap:10px}
+
+.brand-badge{width:40px;height:40px;border-radius:12px;background:var(--fawry-yellow);color:var(--fawry-dark);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;box-shadow:0 3px 10px rgba(255,211,0,.35)}
+
+.brand-title{font-weight:800;font-size:17px;line-height:1.1}
+
+.brand-sub{font-size:11px;color:var(--fawry-yellow);font-weight:700}
+
+.header-actions{display:flex;align-items:center;gap:8px}
+
+.icon-btn{width:auto;margin:0;padding:8px 11px;border-radius:11px;background:rgba(255,255,255,.14);color:#fff;font-size:14px;position:relative}
+
+.icon-btn:hover{background:rgba(255,255,255,.24)}
+
+.dot-badge{position:absolute;top:-5px;right:-5px;background:var(--red);color:#fff;font-size:10px;font-weight:800;min-width:19px;height:19px;padding:0 4px;border-radius:999px;display:flex;align-items:center;justify-content:center}
+
+main{max-width:940px;margin:14px auto;padding:0 12px}
+
+.page-card{background:var(--card);padding:18px;border-radius:18px;box-shadow:0 6px 24px rgba(15,23,42,.05);border:1px solid var(--line)}
+
+.page-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+
+.page-top h3{margin:0;font-size:18px;font-weight:800}
+
+.role-pill{display:inline-block;background:#e0f2fe;color:var(--fawry-blue);font-weight:700;font-size:12px;padding:4px 10px;border-radius:999px;margin-bottom:8px}
+
+.back-btn{width:auto!important;margin:0!important;padding:7px 13px!important;font-size:13px!important;background:#f1f5f9!important;color:var(--ink)!important;border-radius:10px!important}
+
+.menu-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+
+.menu-btn{margin:0;padding:15px 12px;border-radius:14px;font-size:14px;font-weight:700;text-align:center;line-height:1.35;box-shadow:0 3px 10px rgba(15,23,42,.06)}
+
+input,select,textarea,button{width:100%;padding:12px;margin:6px 0;border-radius:12px;font-size:15px;font-family:'Cairo',sans-serif}
+
+input,select,textarea{border:1px solid #cbd5e1;background:#fff;color:var(--ink)}
+
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--fawry-blue)}
+
+button{background:var(--ink);color:#fff;border:0;cursor:pointer;font-weight:700}
+
+button:disabled{opacity:.55}
+
+.primary{background:var(--fawry-blue)}.secondary{background:#64748b}.approve{background:var(--green)}.reject{background:var(--red)}.stop{background:var(--orange)}.ai{background:var(--ai)}
+
+.hidden{display:none!important}
+
+.notice{background:#fffbeb;border:1px solid #fde68a;color:#92400e;padding:11px;border-radius:12px;margin-top:10px;font-size:14px}
+
+.success{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;padding:11px;border-radius:12px;margin-top:10px;font-size:14px}
+
+.error{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:11px;border-radius:12px;margin-top:10px;font-size:14px}
+
+.status{padding:5px 10px;border-radius:8px;display:inline-block;background:#f1f5f9;color:var(--ink);font-weight:700;margin:6px 0;font-size:12px}
+
+.report-box{background:#f8fafc;border-right:4px solid var(--fawry-blue);padding:11px;border-radius:10px;margin:8px 0;white-space:pre-wrap;font-size:14px}
+
+.ticket{border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;background:#fff}
+
+.ticket.unread{border-right:4px solid var(--fawry-yellow);background:#fffdf2}
+
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+.checklist-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.specialties{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+.specialties label{background:#f8fafc;border:1px solid var(--line);padding:9px;border-radius:10px;display:flex;align-items:center;font-size:13px}
+
+.specialties input{width:auto;margin:0 0 0 8px}
+
+.profile-photo{width:104px;height:104px;border-radius:50%;object-fit:cover;display:block;margin:10px auto;background:#e2e8f0;border:3px solid var(--fawry-yellow)}
+
+.media-box{background:#f8fafc;border:1px dashed #94a3b8;border-radius:12px;padding:11px;margin:8px 0}
+
+.media-thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:8px}
+
+.media-thumbs img{width:100%;height:88px;object-fit:cover;border-radius:9px;border:1px solid #cbd5e1}
+
+.album-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:10px;margin-top:10px}
+
+.album-card{border:1px solid var(--line);border-radius:12px;padding:6px;background:#f8fafc}
+
+.album-card img{width:100%;height:110px;object-fit:cover;border-radius:9px;display:block}
+
+.album-meta{font-size:11px;color:var(--muted);margin-top:5px;word-break:break-word}
+
+audio{width:100%;margin-top:8px}
+
+small,.muted{color:var(--muted);font-size:13px}
+
+.chat-log{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:10px;background:#f8fafc}
+
+.chat-msg{padding:10px 12px;margin:7px 0;border-radius:12px;white-space:pre-wrap;line-height:1.55;font-size:14px}
+
+.user-msg{background:#e0f2fe;color:#0c4a6e}.bot-msg{background:#eef2ff;color:#1e1b4b}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px}
+
+.metric{background:#f8fafc;border:1px solid var(--line);padding:12px;border-radius:14px;cursor:pointer;transition:.15s}
+
+.metric:hover{border-color:var(--fawry-blue);background:#f0f9ff}
+
+.metric h2{margin:4px 0 0;font-size:22px;color:var(--fawry-blue)}
+
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 8px;z-index:450;box-shadow:0 -4px 18px rgba(15,23,42,.07)}
+
+.nav-btn{margin:0;padding:8px 4px;background:transparent;color:var(--muted);font-size:12px;border-radius:10px;line-height:1.25}
+
+.nav-btn.active{background:#e0f2fe;color:var(--fawry-blue);font-weight:800}
+
+.drawer-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:900;display:flex;justify-content:flex-start}
+
+.drawer-panel{width:82%;max-width:320px;height:100%;background:#fff;padding:18px;overflow:auto;box-shadow:6px 0 26px rgba(15,23,42,.22);display:flex;flex-direction:column;justify-content:space-between}
+
+.drawer-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--line)}
+
+.drawer-item{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+
+@media(max-width:560px){.actions,.checklist-grid,.specialties,.menu-grid{grid-template-columns:1fr}.nav-btn{font-size:11px;padding:8px 2px}}
+
+@media print{body{background:#fff;padding:0}.app-header,.bottom-nav,#settingsDrawer,#systemMessage,.back-btn,button,input,select,textarea{display:none!important}main{max-width:100%;margin:0;padding:0}.page-card{box-shadow:none;border:0;padding:0}}
+
+</style>
+
+</head>
+
+<body>
+
+<header class="app-header"><div class="brand"><div class="brand-badge">F+</div><div><div class="brand-title">Fawry Plus</div><div class="brand-sub">إدارة الصيانة والفروع</div></div></div><div class="header-actions"><button id="headerNotifBtn" type="button" class="icon-btn hidden" onclick="openNotificationsPage()" title="الإشعارات">🔔<span id="headerNotifBadge" class="dot-badge hidden">0</span></button><button id="headerMenuBtn" type="button" class="icon-btn hidden" onclick="toggleSettingsDrawer()" title="الإعدادات">☰</button></div></header>
+
+<div id="settingsDrawer" class="drawer-backdrop hidden" onclick="if(event.target===this)toggleSettingsDrawer()"><div class="drawer-panel"><div><div class="drawer-head"><strong>إعدادات الحساب</strong><button type="button" class="back-btn" onclick="toggleSettingsDrawer()">✕</button></div><div class="drawer-item"><div id="drawerAccountLabel" style="font-weight:700">حساب إداري</div><small id="drawerAccountSub" class="muted"></small></div><div class="drawer-item"><div style="font-weight:700;margin-bottom:6px">تنبيهات الجهاز</div><button id="drawerNotifPermBtn" type="button" class="primary" onclick="enableMobileNotifications()">تفعيل التنبيهات</button><small id="drawerNotifStatus" class="muted"></small></div><div id="drawerQuickLinks"></div></div><div><button type="button" class="reject" onclick="logout()">تسجيل الخروج</button></div></div></div>
+
+<main>
+
+<div id="systemMessage" class="notice hidden"></div>
+
+<section class="page-card" id="login"><div class="page-top"><h3>تسجيل الدخول</h3></div><input id="email" type="email" placeholder="البريد الإلكتروني"><input id="password" type="password" placeholder="كلمة المرور"><button id="loginBtn" type="button" class="primary" onclick="handleLogin()">دخول</button><button class="secondary" id="forgotBtn" type="button" onclick="handleForgotPassword()">نسيت كلمة المرور؟</button><button class="secondary" type="button" onclick="showOnly('signup')">حساب فني جديد</button><p id="loginMsg"></p></section>
+
+<section class="page-card hidden" id="signup"><div class="page-top"><h3>حساب فني جديد</h3><button type="button" class="back-btn" onclick="showOnly('login')">← رجوع</button></div><input id="fullName" placeholder="الاسم بالكامل"><input id="phone" type="tel" placeholder="رقم الموبايل"><input id="signupEmail" type="email" placeholder="البريد الإلكتروني"><input id="signupPassword" type="password" placeholder="كلمة المرور - 6 أحرف على الأقل"><h4>التخصصات</h4><div class="specialties" id="signupSpecialties"></div><button id="signupBtn" type="button" class="primary" onclick="handleSignup()">إنشاء الحساب</button><p id="signupMsg"></p></section>
+
+<section id="dashboard" class="hidden">
+
+<div class="page-card" id="admPage_home"><div class="page-top"><h3>الرئيسية</h3><span class="role-pill">حساب إداري</span></div><p id="welcome" class="muted"></p><div class="grid" id="metrics"></div><div class="menu-grid"><button type="button" class="menu-btn primary" onclick="openAdminPage('create')">➕ إنشاء بلاغ</button><button type="button" class="menu-btn approve" onclick="openAdminPage('createVisit')">📝 إنشاء تقرير زيارة</button><button type="button" class="menu-btn ai" onclick="openAdminPage('ai')">🤖 المساعد والتقييم</button><button type="button" class="menu-btn secondary" onclick="openAdminPage('notifs')">🔔 الإشعارات</button></div></div>
+
+<div class="page-card hidden" id="admPage_create"><div class="page-top"><h3>إنشاء بلاغ</h3><button type="button" class="back-btn" onclick="openAdminPage('home')">← الرئيسية</button></div><input id="branch" placeholder="اسم الفرع *"><div id="reqGeoMount"></div><select id="type"></select><select id="priority"><option value="عادية">عادية</option><option value="متوسطة">متوسطة</option><option value="عاجلة">عاجلة</option></select><textarea id="description" rows="3" placeholder="تفاصيل العطل"></textarea><div id="reqMediaMount"></div><button id="saveBtn" type="button" class="primary" onclick="createRequest()">حفظ البلاغ</button><p id="saveMsg"></p></div>
+
+<div class="page-card hidden" id="admPage_createVisit"><div class="page-top"><h3>إنشاء تقرير زيارة</h3><button type="button" class="back-btn" onclick="openAdminPage('home')">← الرئيسية</button></div><div id="adminVisitFormMount"></div></div>
+
+<div class="page-card hidden" id="admPage_list"><div class="page-top"><h3>تصفح البلاغات</h3><button type="button" class="back-btn" onclick="openAdminPage('home')">← الرئيسية</button></div><div class="checklist-grid"><select id="statusFilter" onchange="renderRequestsList()"><option value="all">كل الحالات</option><option value="جديد">جديد</option><option value="تم الإسناد">تم الإسناد</option><option value="جاري التنفيذ">جاري التنفيذ</option><option value="بانتظار الاعتماد">بانتظار الاعتماد</option><option value="مغلق">مغلق</option></select><select id="reqGovFilter" onchange="onFilterGovChange('req')"></select></div><div class="checklist-grid"><select id="reqAreaFilter" onchange="renderRequestsList()"></select><button class="secondary" type="button" onclick="loadRequests()">تحديث البلاغات</button></div><p id="reqAdminMsg"></p><div id="requests"></div></div>
+
+<div class="page-card hidden" id="admPage_reports"><div class="page-top"><h3>تصفح التقارير</h3><button type="button" class="back-btn" onclick="openAdminPage('home')">← الرئيسية</button></div><div class="checklist-grid"><select id="repGovFilter" onchange="onFilterGovChange('rep')"></select><select id="repAreaFilter" onchange="loadVisitReports('admin')"></select></div><button type="button" class="secondary" onclick="loadVisitReports('admin')">تحديث التقارير</button><div id="adminVisitReportsList"></div></div>
+
+<div class="page-card hidden" id="admPage_branches"><div class="page-top"><h3>تصفح الفروع</h3><button type="button" class="back-btn" onclick="openAdminPage('home')">← الرئيسية</button></div><div class="checklist-grid"><select id="brGovFilter" onchange="onFilterGovChange('br')"></select><select id="brAreaFilter" onchange="renderBranchesDirectory()"></select></div><input id="branchSearchInput" placeholder="بحث باسم الفرع أو الكود..." oninput="renderBranchesDirectory()"><div id="branchesDirectoryList"></div></div>
+
+<div class="page-card hidden" id="admPage_branchDetail"><div class="page-top"><h3 id="branchDetailTitle">صفحة الفرع</h3><button type="button" class="back-btn" onclick="openAdminPage('branches')">← الفروع</button></div><div id="branchDetailSummary" class="report-box"></div><div class="media-box"><strong>إضافة صور أو فويس لألبوم الفرع</strong><div id="branchAlbumMediaMount"></div><button type="button" class="approve" id="saveBranchAlbumBtn" onclick="saveBranchAlbumMedia()">حفظ في ألبوم الفرع</button><p id="branchAlbumMsg"></p></div><h4>ألبوم صور الفرع</h4><div id="branchAlbumGrid" class="album-grid"></div><hr style="margin:16px 0;border:0;border-top:1px solid var(--line)"><h4>بلاغات وتقارير الفرع</h4><div id="branchDetailRecords"></div></div>
+
+<div class="page-card hidden" id="admPage_team"><div class="page-top"><h3>الفنيون والمواقع</h3><button type="button" class="back-btn" onclick="openAdminPage('home')">← الرئيسية</button></div><h4>ترقية مسؤول إداري</h4><input id="newAdminEmail" type="email" placeholder="البريد الإلكتروني"><button class="primary" id="promoteAdminBtn" type="button" onclick="promoteAdminUser()">منح صلاحية الإدارة</button><p id="promoteAdminMsg"></p><hr style="margin:16px 0;border:0;border-top:1px solid var(--line)"><h4>الفنيون</h4><button class="secondary" type="button" onclick="loadTechnicians()">تحديث الفنيين</button><div id="techniciansList"></div><p id="techMsg"></p><hr style="margin:16px 0;border:0;border-top:1px solid var(--line)"><h4>مواقع الفنيين</h4><button class="secondary" type="button" onclick="loadTechnicianLocations()">تحديث المواقع</button><div id="technicianLocationsList"></div></div>
+
+<div class="page-card hidden" id="admPage_ai"><div class="page-top"><h3>المساعد والتقييم العام</h3><button type="button" class="back-btn" onclick="openAdminPage('home')">← الرئيسية</button></div><div class="actions"><button type="button" class="primary" onclick="runGeneralEvaluation('general')">تقييم عام وتقرير شامل</button><button type="button" class="approve" onclick="runGeneralEvaluation('geo')">تقييم حسب المحافظات والمناطق</button></div><div class="actions"><button type="button" class="secondary" onclick="quickAiPrompt('ما هي البلاغات العاجلة والمنتظرة الاعتماد وحالة الفنيين؟')">العاجل والاعتمادات</button><button type="button" class="stop" onclick="clearAiChat()">مسح الشات</button></div><div id="aiLog" class="chat-log"><div class="chat-msg bot-msg">أهلاً يا بيدو، اطلب تقييماً عاماً أو تقريراً حسب المحافظة والمنطقة أو اسألني مباشرة.</div></div><textarea id="aiQuestion" rows="3" placeholder="اكتب سؤالك أو حدد محافظة أو منطقة..."></textarea><button class="ai" id="askAiBtn" type="button" onclick="askAI()">إرسال</button><p id="aiMsg" class="muted"></p></div>
+
+<div class="page-card hidden" id="admPage_notifs"><div class="page-top"><h3>الإشعارات</h3><button type="button" class="back-btn" onclick="openAdminPage('home')">← الرئيسية</button></div><div class="actions"><button class="primary" type="button" onclick="markAllNotificationsRead()">قراءة الكل</button><button class="secondary" type="button" onclick="loadNotifications('admin')">تحديث</button></div><div id="adminNotifList"></div></div>
+
+<nav class="bottom-nav" id="adminBottomNav"><button type="button" class="nav-btn active" id="admNav_home" onclick="openAdminPage('home')">الرئيسية</button><button type="button" class="nav-btn" id="admNav_list" onclick="openAdminPage('list')">البلاغات</button><button type="button" class="nav-btn" id="admNav_branches" onclick="openAdminPage('branches')">الفروع</button><button type="button" class="nav-btn" id="admNav_ai" onclick="openAdminPage('ai')">التقييم</button></nav>
+
+</section>
+
+<section class="page-card hidden" id="technicianInfo"><div class="page-top"><h3>حساب فني</h3><button class="back-btn" type="button" onclick="logout()">خروج</button></div><p id="technicianName"></p><p id="technicianStatus"></p><div id="waitingNotice" class="notice">الحساب قيد المراجعة.</div></section>
+
+<section id="technicianDashboard" class="hidden">
+
+<div class="page-card" id="techPage_tasks"><div class="page-top"><h3>بلاغاتي</h3><span class="role-pill">حساب فني</span></div><p id="techWelcome" class="muted"></p><p id="techSpecialty" class="muted"></p><div class="menu-grid"><button type="button" class="menu-btn approve" onclick="openTechPage('createVisit')">📝 إنشاء تقرير زيارة</button><button type="button" class="menu-btn primary" onclick="openTechPage('reports')">📄 تقاريري</button></div><button class="secondary" type="button" onclick="loadMyRequests()">تحديث البلاغات</button><p id="myReqMsg"></p><div id="myRequestsList"></div></div>
+
+<div class="page-card hidden" id="techPage_createVisit"><div class="page-top"><h3>إنشاء تقرير زيارة</h3><button type="button" class="back-btn" onclick="openTechPage('tasks')">← بلاغاتي</button></div><div id="techVisitFormMount"></div></div>
+
+<div class="page-card hidden" id="techPage_reports"><div class="page-top"><h3>تقاريري</h3><button type="button" class="back-btn" onclick="openTechPage('tasks')">← بلاغاتي</button></div><button class="secondary" type="button" onclick="loadVisitReports('technician')">تحديث التقارير</button><div id="techVisitReportsList"></div></div>
+
+<div class="page-card hidden" id="techPage_ops"><div class="page-top"><h3>الموقع والإشعارات</h3><button type="button" class="back-btn" onclick="openTechPage('tasks')">← بلاغاتي</button></div><h4>مشاركة الموقع</h4><p id="locationStatus" class="notice">الموقع متوقف.</p><div class="actions"><button class="primary" type="button" onclick="startLocation()">بدء المشاركة</button><button class="stop" type="button" onclick="stopLocation()">إيقاف المشاركة</button></div><hr style="margin:16px 0;border:0;border-top:1px solid var(--line)"><h4>الإشعارات</h4><div class="actions"><button class="primary" type="button" onclick="markAllNotificationsRead()">قراءة الكل</button><button class="secondary" type="button" onclick="loadNotifications('technician')">تحديث</button></div><div id="techNotifList"></div></div>
+
+<div class="page-card hidden" id="techPage_profile"><div class="page-top"><h3>الملف الشخصي</h3><button type="button" class="back-btn" onclick="openTechPage('tasks')">← بلاغاتي</button></div><img id="profilePreview" class="profile-photo" alt="صورة"><input id="profilePhoto" type="file" accept="image/*" onchange="handlePhotoSelection()"><input id="profileName" placeholder="الاسم بالكامل"><input id="profilePhone" placeholder="رقم الموبايل"><input id="profileUsername" placeholder="اسم المستخدم"><input id="profileAddress" placeholder="العنوان"><input id="profileCity" placeholder="المدينة"><input id="profileExperience" type="number" min="0" placeholder="سنوات الخبرة"><textarea id="profileBio" placeholder="نبذة عن الخبرات"></textarea><h4>التخصصات</h4><div class="specialties" id="profileSpecialties"></div><button id="saveProfileBtn" type="button" class="approve" onclick="saveProfile()">حفظ</button><p id="profileMsg"></p></div>
+
+<nav class="bottom-nav" id="techBottomNav"><button type="button" class="nav-btn active" id="techNav_tasks" onclick="openTechPage('tasks')">بلاغاتي</button><button type="button" class="nav-btn" id="techNav_createVisit" onclick="openTechPage('createVisit')">تقرير زيارة</button><button type="button" class="nav-btn" id="techNav_ops" onclick="openTechPage('ops')">الموقع</button><button type="button" class="nav-btn" id="techNav_profile" onclick="openTechPage('profile')">ملفي</button></nav>
+
+</section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+
+var SUPABASE_URL = "https://jakozzeeomgfphezticw.supabase.co";
+
+var SUPABASE_KEY = "sb_publishable_CbNZXmPEeN8Dzl7AC1RAbw_fB0Wty6e";
+
+var DEFAULT_AVATAR = "https://placehold.co/110x110?text=FP";
+
+var specialties = ["كهرباء","سباكة","تكييف وتبريد","نقاشة ودهانات","نجارة","سيراميك وأرضيات","محارة وأعمال مدنية","زجاج وألوميتال","إنذار ومكافحة حريق","تيار خفيف وشبكات","مصاعد","ميكانيكا ومضخات","نظافة","أمن وسلامة","أخرى"];
+
+var EGYPT_GOVS = {"القاهرة":["مدينة نصر","مصر الجديدة","المعادي","حلوان","المطرية","الزيتون","عين شمس","السلام","المرج","شبرا","روض الفرج","السيدة زينب","وسط البلد","التجمع الخامس","التجمع الأول","الشروق","بدر","المقطم"],"الجيزة":["الدقي","المهندسين","العجوزة","الهرم","فيصل","كعابيش","العمرانية","بولاق الدكرور","إمبابة","الوراق","أكتوبر","الشيخ زايد","حدائق أكتوبر","البدرشين","العياط","الصف","أطفيح"],"القليوبية":["العبور","العبور الجديدة","بنها","شبرا الخيمة","قليوب","القناطر الخيرية","الخانكة","الخصوص","كفر شكر","طوخ","شبين القناطر"],"الإسكندرية":["سموحة","سيدي جابر","المنتزه","ميامي","العصافرة","لوران","ستانلي","محطة الرمل","المنشية","العجمي","الدخيلة","برج العرب","المعمورة"],"الدقهلية":["المنصورة","طلخا","ميت غمر","دكرنس","السنبلاوين","بلقاس","أجا","المنزلة","شربين","منية النصر"],"الشرقية":["الزقازيق","العاشر من رمضان","بلبيس","منيا القمح","أبو حماد","فاقوس","الحسينية","ههيا","ديرب نجم","مشتول السوق"],"الغربية":["طنطا","المحلة الكبرى","كفر الزيات","زفتى","السنطة","بسيون","قطور","سمنود"],"المنوفية":["شبين الكوم","مدينة السادات","منوف","أشمون","الباجور","تلا","قويسنا","بركة السبع"],"البحيرة":["دمنهور","كفر الدوار","إيتاي البارود","كوم حمادة","رشيد","إدكو","أبو المطامير","الدلنجات","وادي النطرون","النوبارية"],"كفر الشيخ":["كفر الشيخ","دسوق","فوه","مطوبس","بلطيم","الحامول","بيلا","قلين","سيدي سالم"],"دمياط":["دمياط","دمياط الجديدة","رأس البر","فارسكور","الزرقا","كفر سعد"],"بورسعيد":["حي الشرق","حي العرب","حي المناخ","حي الزهور","بورفؤاد","الضواحي"],"الإسماعيلية":["الإسماعيلية","فايد","القنطرة شرق","القنطرة غرب","التل الكبير","أبو صوير"],"السويس":["حي السويس","الأربعين","الجناين","عتاقة","فيصل"],"شمال سيناء":["العريش","الشيخ زويد","رفح","بئر العبد","الحسنة","نخل"],"جنوب سيناء":["شرم الشيخ","دهب","طور سيناء","نويبع","سانت كاترين","رأس سدر"],"الفيوم":["الفيوم","الفيوم الجديدة","إطسا","سنورس","طامية","يوسف الصديق"],"بني سويف":["بني سويف","بني سويف الجديدة","ناصر","إهناسيا","ببا","سمسطا","الفشن","الواسطى"],"المنيا":["المنيا","المنيا الجديدة","ملوي","بني مزار","مغاغة","سمالوط","أبو قرقاص","مطاي","دير مواس"],"أسيوط":["أسيوط","أسيوط الجديدة","ديروط","القوصية","أبنوب","منفلوط","صدفا","الغنايم","أبوتيج","البداري"],"سوهاج":["سوهاج","سوهاج الجديدة","أخميم","جرجا","طهطا","المراغة","البلينا","دار السلام","المنشأة"],"قنا":["قنا","قنا الجديدة","نجع حمادي","قوص","دشنا","فرشوط","قفط","أبو تشت"],"الأقصر":["الأقصر","الأقصر الجديدة","طيبة","إسنا","أرمنت","القرنة","الزينية"],"أسوان":["أسوان","أسوان الجديدة","إدفو","كوم أمبو","دراو","نصر النوبة"],"البحر الأحمر":["الغردقة","الجونة","سفاجا","القصير","مرسى علم","رأس غارب"],"الوادي الجديد":["الخارجة","الداخلة","الفرافرة","باريس","بلاط"],"مطروح":["مرسى مطروح","العلمين","العلمين الجديدة","الحمام","الضبعة","السلوم","سيوة"]};
+
+var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+var currentUser = null, currentProfile = null, isAdmin = false, watchId = null;
+
+var allRequests = [], allTechnicians = [], allVisitReports = [], currentBranchAlbumName = "";
+
+var mediaStates = {};
+
+function $(id){ return document.getElementById(id); }
+
+function showSystemMessage(msg, type){ var el = $("systemMessage"); if(!el) return; if(!msg){ el.className = "notice hidden"; el.textContent = ""; return; } el.className = type || "notice"; el.textContent = msg; }
+
+function setMsg(id, msg, cls){ var el = $(id); if(!el) return; el.className = cls || "notice"; el.textContent = msg || ""; }
+
+function escapeHtml(v){ return String(v || "").replace(/[&<>"']/g, function(m){ return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[m]; }); }
+
+function formatDate(v){ if(!v) return ""; var d = new Date(v); return isNaN(d.getTime()) ? String(v) : d.toLocaleString("ar-EG"); }
+
+function buildGeoPickerHtml(prefix){ return '<div class="checklist-grid"><select id="' + prefix + '_gov" onchange="onGeoGovChange(\'' + prefix + '\')"></select><select id="' + prefix + '_areaSelect" onchange="onGeoAreaSelectChange(\'' + prefix + '\')"></select></div><input id="' + prefix + '_areaCustom" placeholder="المنطقة أو الحي أو الشارع (اكتبها أو اختر من القائمة)">'; }
+
+function populateGovSelect(selectId, includeAll){ var sel = $(selectId); if(!sel) return; var html = includeAll ? '<option value="all">كل المحافظات</option>' : '<option value="">اختر المحافظة</option>'; Object.keys(EGYPT_GOVS).forEach(function(g){ html += '<option value="' + escapeHtml(g) + '">' + escapeHtml(g) + '</option>'; }); sel.innerHTML = html; }
+
+function populateAreaSelect(selectId, gov, includeAll){ var sel = $(selectId); if(!sel) return; var list = (gov && EGYPT_GOVS[gov]) ? EGYPT_GOVS[gov] : []; var html = includeAll ? '<option value="all">كل المناطق/المراكز</option>' : '<option value="">اختر المنطقة/المركز (أو اكتبها بالأسفل)</option>'; list.forEach(function(a){ html += '<option value="' + escapeHtml(a) + '">' + escapeHtml(a) + '</option>'; }); if(!includeAll) html += '<option value="__custom__">أخرى / كتابة يدوية</option>'; sel.innerHTML = html; }
+
+function onGeoGovChange(prefix){ var gov = $(prefix + "_gov") ? $(prefix + "_gov").value : ""; populateAreaSelect(prefix + "_areaSelect", gov, false); }
+
+function onGeoAreaSelectChange(prefix){ var sel = $(prefix + "_areaSelect"), inp = $(prefix + "_areaCustom"); if(!sel || !inp) return; if(sel.value && sel.value !== "__custom__") inp.value = sel.value; else if(sel.value === "__custom__"){ inp.value = ""; inp.focus(); } }
+
+function getGeoValue(prefix){ var gov = $(prefix + "_gov") ? $(prefix + "_gov").value.trim() : ""; var areaInp = $(prefix + "_areaCustom") ? $(prefix + "_areaCustom").value.trim() : ""; var areaSel = $(prefix + "_areaSelect") ? $(prefix + "_areaSelect").value : ""; var area = areaInp || ((areaSel && areaSel !== "__custom__") ? areaSel : ""); return { governorate: gov, area: area, combined: [gov, area].filter(Boolean).join(" - ") }; }
+
+function onFilterGovChange(kind){ var gov = $(kind + "GovFilter") ? $(kind + "GovFilter").value : "all"; populateAreaSelect(kind + "AreaFilter", gov === "all" ? "" : gov, true); if(kind === "req") renderRequestsList(); else if(kind === "rep") loadVisitReports("admin"); else if(kind === "br") renderBranchesDirectory(); }
+
+function initAllGeoControls(){ ["reqGeo", "admVisitGeo", "techVisitGeo", "brAlbumGeo"].forEach(function(p){ var mount = $(p + "Mount"); if(mount && !mount.dataset.ready){ mount.innerHTML = buildGeoPickerHtml(p); mount.dataset.ready = "1"; populateGovSelect(p + "_gov", false); populateAreaSelect(p + "_areaSelect", "", false); } }); ["req", "rep", "br"].forEach(function(k){ populateGovSelect(k + "GovFilter", true); populateAreaSelect(k + "AreaFilter", "", true); }); }
+
+function initMediaWidget(key, labelText){ mediaStates[key] = { files:[], voiceBlob:null, recorder:null, chunks:[], recording:false }; return '<div class="media-box"><small><strong>' + escapeHtml(labelText) + '</strong></small><input type="file" accept="image/*" multiple onchange="handleMediaFiles(\'' + key + '\', this.files)"><div id="thumbs_' + key + '" class="media-thumbs"></div><div class="actions" style="margin-top:8px"><button type="button" class="secondary" id="recBtn_' + key + '" onclick="toggleVoiceRec(\'' + key + '\')">🎤 تسجيل فويس</button><button type="button" class="reject" onclick="clearMedia(\'' + key + '\')">مسح المرفقات</button></div><small id="recStatus_' + key + '" class="muted"></small><audio id="audioPrev_' + key + '" controls class="hidden"></audio></div>'; }
+
+function handleMediaFiles(key, fileList){ var st = mediaStates[key]; if(!st) return; Array.from(fileList || []).forEach(function(f){ if(f.type && f.type.startsWith("image/")) st.files.push(f); }); renderMediaThumbs(key); }
+
+function renderMediaThumbs(key){ var box = $("thumbs_" + key), st = mediaStates[key]; if(!box || !st) return; box.innerHTML = ""; st.files.forEach(function(f){ var img = document.createElement("img"); img.src = URL.createObjectURL(f); box.appendChild(img); }); }
+
+function clearMedia(key){ var st = mediaStates[key]; if(!st) return; if(st.recorder && st.recording){ try{ st.recorder.stop(); }catch(e){} } st.files = []; st.voiceBlob = null; st.chunks = []; st.recording = false; renderMediaThumbs(key); var prev = $("audioPrev_" + key); if(prev){ prev.src = ""; prev.classList.add("hidden"); } var status = $("recStatus_" + key); if(status) status.textContent = ""; var btn = $("recBtn_" + key); if(btn) btn.textContent = "🎤 تسجيل فويس"; }
+
+async function toggleVoiceRec(key){ var st = mediaStates[key], btn = $("recBtn_" + key), status = $("recStatus_" + key); if(!st) return; if(!st.recording){ if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ if(status) status.textContent = "المتصفح لا يدعم تسجيل الصوت."; return; } try{ var stream = await navigator.mediaDevices.getUserMedia({ audio:true }); st.chunks = []; st.recorder = new MediaRecorder(stream); st.recorder.ondataavailable = function(e){ if(e.data && e.data.size > 0) st.chunks.push(e.data); }; st.recorder.onstop = function(){ stream.getTracks().forEach(function(t){ t.stop(); }); st.voiceBlob = new Blob(st.chunks, { type: st.recorder.mimeType || "audio/webm" }); var prev = $("audioPrev_" + key); if(prev){ prev.src = URL.createObjectURL(st.voiceBlob); prev.classList.remove("hidden"); } if(status) status.textContent = "تم تسجيل الفويس."; }; st.recorder.start(); st.recording = true; if(btn) btn.textContent = "⏹ إيقاف التسجيل"; if(status) status.textContent = "جاري التسجيل..."; }catch(err){ if(status) status.textContent = "تعذر الوصول للميكروفون: " + err.message; } }else{ st.recording = false; if(btn) btn.textContent = "🎤 تسجيل فويس"; try{ st.recorder.stop(); }catch(e){} } }
+
+async function uploadMediaList(key, folder){ var st = mediaStates[key]; if(!st) return []; var lines = []; for(var i = 0; i < st.files.length; i++){ var f = st.files[i], ext = (f.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, ""); var path = folder + "/" + Date.now() + "_" + i + "." + (ext || "jpg"); var up = await sb.storage.from("technician-profiles").upload(path, f, { upsert:false }); if(up.error) throw new Error("فشل رفع الصورة: " + up.error.message); var pub = sb.storage.from("technician-profiles").getPublicUrl(path); if(pub.data && pub.data.publicUrl) lines.push("[صورة]: " + pub.data.publicUrl); } if(st.voiceBlob && st.voiceBlob.size > 0){ var vPath = folder + "/" + Date.now() + "_voice.webm"; var vUp = await sb.storage.from("technician-profiles").upload(vPath, st.voiceBlob, { contentType: st.voiceBlob.type || "audio/webm", upsert:false }); if(vUp.error) throw new Error("فشل رفع الفويس: " + vUp.error.message); var vPub = sb.storage.from("technician-profiles").getPublicUrl(vPath); if(vPub.data && vPub.data.publicUrl) lines.push("[فويس]: " + vPub.data.publicUrl); } return lines; }
+
+function renderAttachmentsHtml(text){ var raw = String(text || ""), clean = [], imgs = [], audios = []; raw.split(/\r?\n/).forEach(function(line){ var t = line.trim(); if(t.indexOf("[صورة]:") === 0){ var u = t.replace("[صورة]:","").trim(); if(u) imgs.push(u); } else if(t.indexOf("[فويس]:") === 0){ var au = t.replace("[فويس]:","").trim(); if(au) audios.push(au); } else clean.push(line); }); var out = '<div class="report-box">' + escapeHtml(clean.join("\n").trim() || "لا توجد ملاحظات نصية") + '</div>'; if(imgs.length){ out += '<div class="media-thumbs">'; imgs.forEach(function(u){ out += '<a href="' + escapeHtml(u) + '" target="_blank"><img src="' + escapeHtml(u) + '" alt="صورة"></a>'; }); out += '</div>'; } audios.forEach(function(au){ out += '<audio controls src="' + escapeHtml(au) + '"></audio>'; }); return out; }
+
+function toggleSettingsDrawer(){ var d = $("settingsDrawer"); if(!d) return; d.classList.toggle("hidden"); if(!d.classList.contains("hidden")) syncDrawerInfo(); }
+
+function syncDrawerInfo(){ var lbl = $("drawerAccountLabel"), sub = $("drawerAccountSub"), links = $("drawerQuickLinks"); if(lbl) lbl.textContent = isAdmin ? "حساب إداري" : (currentProfile ? (currentProfile.full_name || "حساب فني") : "حساب مستخدم"); if(sub) sub.textContent = currentUser ? (currentUser.email || "") : ""; if(links){ links.innerHTML = isAdmin ? '<button type="button" class="secondary" onclick="toggleSettingsDrawer();openAdminPage(\'reports\')">📄 تصفح التقارير</button><button type="button" class="secondary" onclick="toggleSettingsDrawer();openAdminPage(\'team\')">👷 الفنيون والمواقع</button>' : '<button type="button" class="secondary" onclick="toggleSettingsDrawer();openTechPage(\'reports\')">📄 تقاريري</button><button type="button" class="secondary" onclick="toggleSettingsDrawer();openTechPage(\'ops\')">📍 الموقع والإشعارات</button>'; } updateNotifPermUi(); }
+
+function updateNotifPermUi(){ var st = $("drawerNotifStatus"), btn = $("drawerNotifPermBtn"); if(!("Notification" in window)){ if(st) st.textContent = "المتصفح لا يدعم تنبيهات الجهاز."; if(btn) btn.disabled = true; return; } if(Notification.permission === "granted"){ if(st) st.textContent = "التنبيهات مفعلة على هذا الجهاز."; if(btn) btn.textContent = "التنبيهات مفعلة"; } else if(Notification.permission === "denied"){ if(st) st.textContent = "التنبيهات محظورة من إعدادات المتصفح."; } else{ if(st) st.textContent = "اضغط لتفعيل تنبيهات الجهاز."; } }
+
+async function enableMobileNotifications(){ if(!("Notification" in window)) return; var p = await Notification.requestPermission(); updateNotifPermUi(); if(p === "granted") showSystemMessage("تم تفعيل تنبيهات الجهاز بنجاح.", "success"); }
+
+function triggerDeviceNotification(title, body){ if(!("Notification" in window) || Notification.permission !== "granted") return; try{ new Notification(title || "Fawry Plus", { body: body || "" }); }catch(e){} }
+
+function showOnly(id){ ["login","signup","dashboard","technicianInfo","technicianDashboard"].forEach(function(x){ var el = $(x); if(el) el.classList.add("hidden"); }); var target = $(id); if(target) target.classList.remove("hidden"); var showHdr = (id === "dashboard" || id === "technicianDashboard"); if($("headerNotifBtn")) $("headerNotifBtn").classList.toggle("hidden", !showHdr); if($("headerMenuBtn")) $("headerMenuBtn").classList.toggle("hidden", !showHdr); }
+
+function openAdminPage(page){ ["home","create","createVisit","list","reports","branches","branchDetail","team","ai","notifs"].forEach(function(p){ var el = $("admPage_" + p); if(el) el.classList.toggle("hidden", p !== page); }); ["home","list","branches","ai"].forEach(function(n){ var b = $("admNav_" + n); if(b) b.classList.toggle("active", n === page || (page === "branchDetail" && n === "branches")); }); initAllGeoControls(); if(page === "create" || page === "createVisit") mountVisitForms(); if(page === "list") loadRequests(); if(page === "reports") loadVisitReports("admin"); if(page === "branches") loadBranchesDirectoryData(); if(page === "team"){ loadTechnicians(); loadTechnicianLocations(); } if(page === "notifs") loadNotifications("admin"); window.scrollTo({ top:0, behavior:"smooth" }); }
+
+function openTechPage(page){ ["tasks","createVisit","reports","ops","profile"].forEach(function(p){ var el = $("techPage_" + p); if(el) el.classList.toggle("hidden", p !== page); }); ["tasks","createVisit","ops","profile"].forEach(function(n){ var b = $("techNav_" + n); if(b) b.classList.toggle("active", n === page || (page === "reports" && n === "tasks")); }); initAllGeoControls(); if(page === "createVisit") mountVisitForms(); if(page === "reports") loadVisitReports("technician"); if(page === "ops") loadNotifications("technician"); if(page === "profile") renderProfile(); window.scrollTo({ top:0, behavior:"smooth" }); }
+
+function openNotificationsPage(){ if(isAdmin) openAdminPage("notifs"); else openTechPage("ops"); }
+
+function renderSpecialties(){ if($("signupSpecialties")) $("signupSpecialties").innerHTML = specialties.map(function(s){ return '<label><input type="checkbox" class="s-chk" value="' + escapeHtml(s) + '"> ' + escapeHtml(s) + '</label>'; }).join(""); if($("type")) $("type").innerHTML = specialties.map(function(s){ return '<option value="' + escapeHtml(s) + '">' + escapeHtml(s) + '</option>'; }).join(""); }
+
+async function handleLogin(){ setMsg("loginMsg", ""); var email = $("email").value.trim(), password = $("password").value; if(!email || !password){ setMsg("loginMsg", "أدخل البريد الإلكتروني وكلمة المرور.", "error"); return; } $("loginBtn").disabled = true; $("loginBtn").textContent = "جاري الدخول..."; var res = await sb.auth.signInWithPassword({ email:email, password:password }); $("loginBtn").disabled = false; $("loginBtn").textContent = "دخول"; if(res.error){ setMsg("loginMsg", res.error.message, "error"); return; } await routeUser(res.data.user); }
+
+async function handleForgotPassword(){ setMsg("loginMsg", ""); var email = $("email").value.trim(); if(!email){ setMsg("loginMsg", "اكتب البريد الإلكتروني أولاً.", "error"); return; } $("forgotBtn").disabled = true; var res = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + window.location.pathname }); $("forgotBtn").disabled = false; if(res.error) setMsg("loginMsg", res.error.message, "error"); else setMsg("loginMsg", "تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني.", "success"); }
+
+async function handleSignup(){ setMsg("signupMsg", ""); var fullName = $("fullName").value.trim(), phone = $("phone").value.trim(), email = $("signupEmail").value.trim(), password = $("signupPassword").value; var chosen = Array.from(document.querySelectorAll(".s-chk:checked")).map(function(x){ return x.value; }); if(!fullName || !phone || !email || password.length < 6){ setMsg("signupMsg", "أكمل البيانات وكلمة المرور 6 أحرف على الأقل.", "error"); return; } if(!chosen.length){ setMsg("signupMsg", "اختر تخصصاً واحداً على الأقل.", "error"); return; } $("signupBtn").disabled = true; $("signupBtn").textContent = "جاري الإنشاء..."; var res = await sb.auth.signUp({ email:email, password:password }); if(res.error){ $("signupBtn").disabled = false; $("signupBtn").textContent = "إنشاء الحساب"; setMsg("signupMsg", res.error.message, "error"); return; } var user = res.data.user; if(user){ var p = await sb.from("technician_profiles").upsert({ id:user.id, full_name:fullName, phone:phone, specialty:chosen.join("، "), specialties:chosen, status:"pending" }); if(p.error){ $("signupBtn").disabled = false; $("signupBtn").textContent = "إنشاء الحساب"; setMsg("signupMsg", p.error.message, "error"); return; } } $("signupBtn").disabled = false; $("signupBtn").textContent = "إنشاء الحساب"; setMsg("signupMsg", "تم إنشاء الحساب وهو قيد المراجعة.", "success"); }
+
+async function logout(){ stopLocation(); var d = $("settingsDrawer"); if(d) d.classList.add("hidden"); await sb.auth.signOut(); currentUser = null; currentProfile = null; isAdmin = false; showSystemMessage(""); showOnly("login"); }
+
+async function routeUser(user){
+
+  currentUser = user; isAdmin = false; currentProfile = null; showSystemMessage("");
+
+  var adminEmails = ["bidoabdulrahman@gmail.com"];
+
+  var isDirectAdmin = adminEmails.indexOf((user.email || "").toLowerCase()) !== -1;
+
+  var adm = await sb.from("admin_users").select("user_id").eq("user_id", user.id).maybeSingle();
+
+  if(isDirectAdmin || adm.data){
+
+    isAdmin = true;
+
+    $("welcome").textContent = "مرحباً " + user.email;
+
+    showOnly("dashboard");
+
+    initAllGeoControls();
+
+    mountVisitForms();
+
+    openAdminPage("home");
+
+    await Promise.all([loadDashboard(), loadNotifications("admin")]);
+
+    subscribeRealtime();
+
+    return;
+
+  }
+
+  var prof = await sb.from("technician_profiles").select("*").eq("id", user.id).maybeSingle();
+
+  currentProfile = prof.data;
+
+  if(!currentProfile || currentProfile.status !== "approved"){
+
+    $("technicianName").textContent = "الاسم: " + ((currentProfile && currentProfile.full_name) || user.email);
+
+    $("technicianStatus").textContent = "الحالة: " + ((currentProfile && currentProfile.status) || "pending");
+
+    showOnly("technicianInfo");
+
+    return;
+
+  }
+
+  $("techWelcome").textContent = "مرحباً " + (currentProfile.full_name || user.email);
+
+  var specs = Array.isArray(currentProfile.specialties) && currentProfile.specialties.length ? currentProfile.specialties.join("، ") : (currentProfile.specialty || "");
+
+  $("techSpecialty").textContent = "التخصصات: " + specs;
+
+  showOnly("technicianDashboard");
+
+  initAllGeoControls();
+
+  mountVisitForms();
+
+  openTechPage("tasks");
+
+  await Promise.all([loadMyRequests(), loadNotifications("technician")]);
+
+  subscribeRealtime();
+
+}
+
+async function createRequest(){ setMsg("saveMsg", ""); var branch = $("branch").value.trim(), geo = getGeoValue("reqGeo"), type = $("type").value, priority = $("priority").value, description = $("description").value.trim(); if(!branch || !description){ setMsg("saveMsg", "أدخل اسم الفرع وتفاصيل العطل.", "error"); return; } $("saveBtn").disabled = true; $("saveBtn").textContent = "جاري الحفظ..."; try{ var mediaLines = await uploadMediaList("reqMedia", "requests/" + encodeURIComponent(branch)); var fullDesc = (geo.combined ? "[الموقع: " + geo.combined + "]\n" : "") + description + (mediaLines.length ? "\n" + mediaLines.join("\n") : ""); var payload = { branch:branch, type:type, priority:priority, description:fullDesc, status:"جديد", created_by:currentUser.id }; var ins = await sb.from("maintenance_requests").insert(payload).select().single(); if(ins.error) throw new Error(ins.error.message); await addNotification(currentUser.id, "بلاغ جديد", "تم تسجيل بلاغ لفرع " + branch + (geo.combined ? " (" + geo.combined + ")" : ""), "request", ins.data.id); clearMedia("reqMedia"); $("branch").value = ""; $("description").value = ""; setMsg("saveMsg", "تم حفظ البلاغ.", "success"); await loadDashboard(); }catch(err){ setMsg("saveMsg", err.message, "error"); } $("saveBtn").disabled = false; $("saveBtn").textContent = "حفظ البلاغ"; }
+
+function parseGeoFromText(text){ var m = String(text || "").match(/\[الموقع:\s*([^\]]+)\]/); if(!m) return { governorate:"", area:"", combined:"" }; var parts = m[1].split("-").map(function(s){ return s.trim(); }); return { governorate: parts[0] || "", area: parts[1] || "", combined: m[1].trim() }; }
+
+function getTechName(id){ var t = allTechnicians.find(function(x){ return x.id === id; }); return t ? (t.full_name || t.id) : (id ? id.slice(0,8) : "غير مسند"); }
+
+function renderMetrics(){ var c = { total: allRequests.length, open: allRequests.filter(function(r){ return r.status !== "مغلق"; }).length, pending: allRequests.filter(function(r){ return r.status === "بانتظار الاعتماد"; }).length, urgent: allRequests.filter(function(r){ return r.priority === "عاجلة" && r.status !== "مغلق"; }).length, techs: allTechnicians.filter(function(t){ return t.status === "approved"; }).length, branches: getUniqueBranchesList().length }; $("metrics").innerHTML = '<div class="metric" onclick="openAdminPage(\'list\')"><small>البلاغات</small><h2>' + c.total + '</h2></div><div class="metric" onclick="openAdminPage(\'list\')"><small>قيد المتابعة</small><h2>' + c.open + '</h2></div><div class="metric" onclick="openAdminPage(\'list\')"><small>بانتظار الاعتماد</small><h2>' + c.pending + '</h2></div><div class="metric" onclick="openAdminPage(\'list\')"><small>عاجلة</small><h2>' + c.urgent + '</h2></div><div class="metric" onclick="openAdminPage(\'team\')"><small>فنيون معتمدون</small><h2>' + c.techs + '</h2></div><div class="metric" onclick="openAdminPage(\'branches\')"><small>الفروع</small><h2>' + c.branches + '</h2></div>'; }
+
+async function loadDashboard(){ setMsg("reqAdminMsg", ""); var techsRes = await sb.from("technician_profiles").select("*"); allTechnicians = techsRes.data || []; var reqRes = await sb.from("maintenance_requests").select("*").order("created_at", { ascending:false }); if(reqRes.error){ setMsg("reqAdminMsg", reqRes.error.message, "error"); return; } allRequests = reqRes.data || []; renderMetrics(); renderRequestsList(); }
+
+async function loadRequests(){ await loadDashboard(); }
+
+function renderRequestsList(){ var stF = $("statusFilter") ? $("statusFilter").value : "all"; var govF = $("reqGovFilter") ? $("reqGovFilter").value : "all"; var areaF = $("reqAreaFilter") ? $("reqAreaFilter").value : "all"; var approved = allTechnicians.filter(function(t){ return t.status === "approved"; }); var rows = allRequests.filter(function(r){ if(stF !== "all" && r.status !== stF) return false; var g = parseGeoFromText(r.description); if(govF !== "all" && g.governorate !== govF) return false; if(areaF !== "all" && g.area !== areaF) return false; return true; }); if(!rows.length){ $("requests").innerHTML = '<p class="muted">لا توجد بلاغات مطابقة.</p>'; return; } $("requests").innerHTML = rows.map(function(r){ var g = parseGeoFromText(r.description); var opts = approved.map(function(t){ return '<option value="' + escapeHtml(t.id) + '"' + (r.assigned_to === t.id ? ' selected' : '') + '>' + escapeHtml(t.full_name || t.id) + '</option>'; }).join(""); return '<div class="ticket"><strong>#' + escapeHtml(r.id) + ' - ' + escapeHtml(r.branch) + '</strong> <button type="button" class="back-btn" onclick="openBranchDetail(\'' + escapeHtml(r.branch) + '\')">ألبوم الفرع</button><br><span class="status">' + escapeHtml(r.status) + '</span> <span class="status">' + escapeHtml(r.priority) + '</span>' + (g.combined ? ' <span class="status">' + escapeHtml(g.combined) + '</span>' : '') + '<p><b>التخصص:</b> ' + escapeHtml(r.type) + '</p>' + renderAttachmentsHtml(r.description) + '<small>الفني: ' + escapeHtml(getTechName(r.assigned_to)) + ' | ' + escapeHtml(formatDate(r.created_at)) + '</small><select id="assign_' + r.id + '"><option value="">اختر فني</option>' + opts + '</select><div class="actions"><button class="primary" type="button" onclick="assignTech(' + r.id + ')">إسناد</button><button class="approve" type="button" onclick="approveClose(' + r.id + ')">اعتماد وإغلاق</button></div></div>'; }).join(""); }
+
+async function assignTech(id){ var sel = $("assign_" + id), techId = sel ? sel.value : ""; if(!techId){ setMsg("reqAdminMsg", "اختر فني أولاً.", "error"); return; } var r = allRequests.find(function(x){ return x.id === id; }); var up = await sb.from("maintenance_requests").update({ assigned_to:techId, status:"تم الإسناد" }).eq("id", id); if(up.error){ setMsg("reqAdminMsg", up.error.message, "error"); return; } await addNotification(techId, "إسناد بلاغ", "تم إسناد بلاغ رقم #" + id + (r ? " - " + r.branch : ""), "request", id); setMsg("reqAdminMsg", "تم إسناد البلاغ.", "success"); await loadDashboard(); }
+
+async function approveClose(id){ var r = allRequests.find(function(x){ return x.id === id; }); var up = await sb.from("maintenance_requests").update({ status:"مغلق" }).eq("id", id); if(up.error){ setMsg("reqAdminMsg", up.error.message, "error"); return; } if(r && r.assigned_to) await addNotification(r.assigned_to, "اعتماد بلاغ", "تم اعتماد وإغلاق البلاغ رقم #" + id, "request", id); setMsg("reqAdminMsg", "تم اعتماد وإغلاق البلاغ.", "success"); await loadDashboard(); }
+
+async function loadMyRequests(){ setMsg("myReqMsg", ""); var res = await sb.from("maintenance_requests").select("*").eq("assigned_to", currentUser.id).order("created_at", { ascending:false }); if(res.error){ setMsg("myReqMsg", res.error.message, "error"); return; } var list = res.data || []; if(!list.length){ $("myRequestsList").innerHTML = '<p class="muted">لا توجد بلاغات مسندة لك.</p>'; return; } $("myRequestsList").innerHTML = list.map(function(r){ return '<div class="ticket"><strong>#' + escapeHtml(r.id) + ' - ' + escapeHtml(r.branch) + '</strong><br><span class="status">' + escapeHtml(r.status) + '</span> <span class="status">' + escapeHtml(r.priority) + '</span><p><b>التخصص:</b> ' + escapeHtml(r.type) + '</p>' + renderAttachmentsHtml(r.description) + '<textarea id="rep_' + r.id + '" rows="2" placeholder="تقرير التنفيذ"></textarea><div class="actions"><button class="primary" type="button" onclick="startTask(' + r.id + ')">بدء التنفيذ</button><button class="approve" type="button" onclick="sendReport(' + r.id + ')">إرسال للاعتماد</button></div></div>'; }).join(""); }
+
+async function startTask(id){ var up = await sb.from("maintenance_requests").update({ status:"جاري التنفيذ" }).eq("id", id).eq("assigned_to", currentUser.id); if(up.error){ setMsg("myReqMsg", up.error.message, "error"); return; } await addNotification(currentUser.id, "بدء تنفيذ", "تم بدء تنفيذ البلاغ #" + id, "request", id); setMsg("myReqMsg", "تم تحديث الحالة إلى جاري التنفيذ.", "success"); await loadMyRequests(); }
+
+async function sendReport(id){ var txt = $("rep_" + id) ? $("rep_" + id).value.trim() : ""; if(!txt){ setMsg("myReqMsg", "اكتب تقرير التنفيذ أولاً.", "error"); return; } var up = await sb.from("maintenance_requests").update({ technician_report:txt, status:"بانتظار الاعتماد" }).eq("id", id).eq("assigned_to", currentUser.id); if(up.error){ setMsg("myReqMsg", up.error.message, "error"); return; } await addNotification(currentUser.id, "بانتظار الاعتماد", "تم إرسال تقرير البلاغ #" + id, "request", id); setMsg("myReqMsg", "تم إرسال التقرير للاعتماد.", "success"); await loadMyRequests(); }
+
+function buildVisitFormHtml(prefix){ return '<input id="' + prefix + '_branch" placeholder="اسم الفرع *"><div id="' + prefix + 'GeoMount"></div><select id="' + prefix + '_type"><option value="زيارة تفقدية">زيارة تفقدية</option><option value="استلام وصيانة">استلام وصيانة</option><option value="متابعة أعطال">متابعة أعطال</option></select><textarea id="' + prefix + '_summary" rows="3" placeholder="ملخص الزيارة والملاحظات"></textarea><div id="' + prefix + '_mediaMount"></div><button type="button" class="approve" id="' + prefix + '_saveBtn" onclick="submitVisitReport(\'' + prefix + '\')">حفظ تقرير الزيارة</button><p id="' + prefix + '_msg"></p>'; }
+
+function mountVisitForms(){ if($("adminVisitFormMount") && !$("adminVisitFormMount").dataset.ready){ $("adminVisitFormMount").innerHTML = buildVisitFormHtml("admVisit"); $("adminVisitFormMount").dataset.ready = "1"; $("admVisit_mediaMount").innerHTML = initMediaWidget("admVisitMedia", "صور أو فويس للزيارة"); } if($("techVisitFormMount") && !$("techVisitFormMount").dataset.ready){ $("techVisitFormMount").innerHTML = buildVisitFormHtml("techVisit"); $("techVisitFormMount").dataset.ready = "1"; $("techVisit_mediaMount").innerHTML = initMediaWidget("techVisitMedia", "صور أو فويس للزيارة"); } initAllGeoControls(); if($("reqMediaMount") && !$("reqMediaMount").dataset.ready){ $("reqMediaMount").innerHTML = initMediaWidget("reqMedia", "صور أو فويس للبلاغ"); $("reqMediaMount").dataset.ready = "1"; } }
+
+async function submitVisitReport(prefix){ var msgId = prefix + "_msg", btnId = prefix + "_saveBtn", mediaKey = prefix + "Media"; setMsg(msgId, ""); var branch = $(prefix + "_branch").value.trim(), geo = getGeoValue(prefix + "Geo"), vType = $(prefix + "_type").value, summary = $(prefix + "_summary").value.trim(); if(!branch || !summary){ setMsg(msgId, "أدخل اسم الفرع وملخص الزيارة.", "error"); return; } if($(btnId)){ $(btnId).disabled = true; $(btnId).textContent = "جاري الحفظ..."; } try{ var mediaLines = await uploadMediaList(mediaKey, "visits/" + encodeURIComponent(branch)); var notes = "[نوع الزيارة: " + vType + "]" + (geo.combined ? " | [الموقع: " + geo.combined + "]" : "") + "\n" + summary + (mediaLines.length ? "\n" + mediaLines.join("\n") : ""); var ins = await sb.from("branch_visit_reports").insert({ branch_name:branch, notes:notes, created_by:currentUser.id }).select().single(); if(ins.error) throw new Error(ins.error.message); await addNotification(currentUser.id, "تقرير زيارة جديد", "تم حفظ تقرير زيارة لفرع " + branch, "visit", ins.data.id); clearMedia(mediaKey); $(prefix + "_branch").value = ""; $(prefix + "_summary").value = ""; setMsg(msgId, "تم حفظ تقرير الزيارة.", "success"); if(isAdmin) await loadVisitReports("admin"); else await loadVisitReports("technician"); }catch(err){ setMsg(msgId, err.message, "error"); } if($(btnId)){ $(btnId).disabled = false; $(btnId).textContent = "حفظ تقرير الزيارة"; } }
+
+async function loadVisitReports(role){ var q = sb.from("branch_visit_reports").select("*").order("created_at", { ascending:false }); if(role !== "admin") q = q.eq("created_by", currentUser.id); var res = await q; allVisitReports = res.data || []; var rows = allVisitReports.slice(); if(role === "admin"){ var govF = $("repGovFilter") ? $("repGovFilter").value : "all"; var areaF = $("repAreaFilter") ? $("repAreaFilter").value : "all"; rows = rows.filter(function(r){ var g = parseGeoFromText(r.notes); if(govF !== "all" && g.governorate !== govF) return false; if(areaF !== "all" && g.area !== areaF) return false; return true; }); } var target = role === "admin" ? $("adminVisitReportsList") : $("techVisitReportsList"); if(!target) return; if(!rows.length){ target.innerHTML = '<p class="muted">لا توجد تقارير زيارة.</p>'; return; } target.innerHTML = rows.map(function(r){ return '<div class="ticket"><strong>' + escapeHtml(r.branch_name || "فرع") + '</strong> ' + (role === "admin" ? '<button type="button" class="back-btn" onclick="openBranchDetail(\'' + escapeHtml(r.branch_name || "") + '\')">ألبوم الفرع</button>' : '') + '<br><small>' + escapeHtml(formatDate(r.created_at)) + '</small>' + renderAttachmentsHtml(r.notes) + '</div>'; }).join(""); }
+
+function getUniqueBranchesList(){ var map = {}; allRequests.forEach(function(r){ if(!r.branch) return; var k = r.branch.trim(), g = parseGeoFromText(r.description); if(!map[k]) map[k] = { name:k, gov:g.governorate, area:g.area, reqCount:0, visitCount:0 }; map[k].reqCount++; if(g.governorate) map[k].gov = g.governorate; if(g.area) map[k].area = g.area; }); allVisitReports.forEach(function(v){ if(!v.branch_name) return; var k = v.branch_name.trim(), g = parseGeoFromText(v.notes); if(!map[k]) map[k] = { name:k, gov:g.governorate, area:g.area, reqCount:0, visitCount:0 }; map[k].visitCount++; if(g.governorate) map[k].gov = g.governorate; if(g.area) map[k].area = g.area; }); return Object.keys(map).sort().map(function(k){ return map[k]; }); }
+
+async function loadBranchesDirectoryData(){ if(!allRequests.length){ var rr = await sb.from("maintenance_requests").select("*"); allRequests = rr.data || []; } if(!allVisitReports.length){ var vr = await sb.from("branch_visit_reports").select("*"); allVisitReports = vr.data || []; } renderBranchesDirectory(); }
+
+function renderBranchesDirectory(){ var box = $("branchesDirectoryList"); if(!box) return; var govF = $("brGovFilter") ? $("brGovFilter").value : "all"; var areaF = $("brAreaFilter") ? $("brAreaFilter").value : "all"; var q = ($("branchSearchInput") ? $("branchSearchInput").value : "").trim().toLowerCase(); var items = getUniqueBranchesList().filter(function(b){ if(govF !== "all" && b.gov !== govF) return false; if(areaF !== "all" && b.area !== areaF) return false; if(q && b.name.toLowerCase().indexOf(q) === -1 && (b.area || "").toLowerCase().indexOf(q) === -1) return false; return true; }); if(!items.length){ box.innerHTML = '<p class="muted">لا توجد فروع مطابقة.</p>'; return; } box.innerHTML = items.map(function(b){ var loc = [b.gov, b.area].filter(Boolean).join(" - "); return '<div class="ticket"><strong>' + escapeHtml(b.name) + '</strong>' + (loc ? ' <span class="status">' + escapeHtml(loc) + '</span>' : '') + '<p class="muted">البلاغات: ' + b.reqCount + ' | تقارير الزيارة: ' + b.visitCount + '</p><button type="button" class="primary" onclick="openBranchDetail(\'' + escapeHtml(b.name) + '\')">فتح صفحة الفرع والألبوم</button></div>'; }).join(""); }
+
+function extractMediaFromText(text, sourceLabel, dateVal){ var out = []; String(text || "").split(/\r?\n/).forEach(function(line){ var t = line.trim(); if(t.indexOf("[صورة]:") === 0){ var u = t.replace("[صورة]:","").trim(); if(u) out.push({ kind:"image", url:u, source:sourceLabel, date:dateVal }); }else if(t.indexOf("[فويس]:") === 0){ var au = t.replace("[فويس]:","").trim(); if(au) out.push({ kind:"audio", url:au, source:sourceLabel, date:dateVal }); } }); return out; }
+
+async function openBranchDetail(branchName){ currentBranchAlbumName = (branchName || "").trim(); if(!currentBranchAlbumName) return; if(!allRequests.length){ var rr = await sb.from("maintenance_requests").select("*"); allRequests = rr.data || []; } if(!allVisitReports.length){ var vr = await sb.from("branch_visit_reports").select("*"); allVisitReports = vr.data || []; } openAdminPage("branchDetail"); if($("branchAlbumMediaMount") && !$("branchAlbumMediaMount").dataset.ready){ $("branchAlbumMediaMount").innerHTML = initMediaWidget("branchAlbumMedia", "إضافة صور أو فويس لألبوم هذا الفرع"); $("branchAlbumMediaMount").dataset.ready = "1"; } clearMedia("branchAlbumMedia"); setMsg("branchAlbumMsg", ""); $("branchDetailTitle").textContent = "فرع: " + currentBranchAlbumName; var reqs = allRequests.filter(function(r){ return (r.branch || "").trim() === currentBranchAlbumName; }); var visits = allVisitReports.filter(function(v){ return (v.branch_name || "").trim() === currentBranchAlbumName; }); var geo = { governorate:"", area:"", combined:"" }; reqs.concat(visits).forEach(function(x){ var g = parseGeoFromText(x.description || x.notes || ""); if(g.governorate && !geo.governorate) geo.governorate = g.governorate; if(g.area && !geo.area) geo.area = g.area; if(g.combined && !geo.combined) geo.combined = g.combined; }); $("branchDetailSummary").textContent = "الفرع: " + currentBranchAlbumName + "\nالموقع: " + (geo.combined || "غير محدد") + "\nعدد البلاغات: " + reqs.length + " | عدد تقارير الزيارة: " + visits.length; var media = []; visits.forEach(function(v){ media = media.concat(extractMediaFromText(v.notes, "تقرير زيارة", v.created_at)); }); reqs.forEach(function(r){ media = media.concat(extractMediaFromText(r.description, "بلاغ #" + r.id, r.created_at)); }); var imgs = media.filter(function(m){ return m.kind === "image"; }); var audios = media.filter(function(m){ return m.kind === "audio"; }); var albumGrid = $("branchAlbumGrid"); if(!imgs.length && !audios.length){ albumGrid.innerHTML = '<p class="muted">لا توجد صور أو فويسات مسجلة لهذا الفرع بعد.</p>'; }else{ albumGrid.innerHTML = imgs.map(function(im){ return '<div class="album-card"><a href="' + escapeHtml(im.url) + '" target="_blank"><img src="' + escapeHtml(im.url) + '" alt="صورة الفرع"></a><div class="album-meta">' + escapeHtml(im.source) + '<br>' + escapeHtml(formatDate(im.date)) + '</div></div>'; }).join("") + audios.map(function(au){ return '<div class="album-card"><div class="album-meta"><strong>' + escapeHtml(au.source) + '</strong><br>' + escapeHtml(formatDate(au.date)) + '</div><audio controls src="' + escapeHtml(au.url) + '"></audio></div>'; }).join(""); } var recHtml = ""; visits.forEach(function(v){ recHtml += '<div class="ticket"><strong>تقرير زيارة</strong> - <small>' + escapeHtml(formatDate(v.created_at)) + '</small>' + renderAttachmentsHtml(v.notes) + '</div>'; }); reqs.forEach(function(r){ recHtml += '<div class="ticket"><strong>بلاغ #' + escapeHtml(r.id) + '</strong> <span class="status">' + escapeHtml(r.status) + '</span> - <small>' + escapeHtml(formatDate(r.created_at)) + '</small>' + renderAttachmentsHtml(r.description) + '</div>'; }); $("branchDetailRecords").innerHTML = recHtml || '<p class="muted">لا توجد سجلات لهذا الفرع.</p>'; }
+
+async function saveBranchAlbumMedia(){ if(!currentBranchAlbumName) return; setMsg("branchAlbumMsg", ""); $("saveBranchAlbumBtn").disabled = true; $("saveBranchAlbumBtn").textContent = "جاري الرفع..."; try{ var lines = await uploadMediaList("branchAlbumMedia", "branch_albums/" + encodeURIComponent(currentBranchAlbumName)); if(!lines.length) throw new Error("اختر صورة أو سجل فويس أولاً."); var notes = "[نوع الزيارة: إضافة لألبوم الفرع]\nمرفقات مباشرة لفرع " + currentBranchAlbumName + "\n" + lines.join("\n"); var ins = await sb.from("branch_visit_reports").insert({ branch_name:currentBranchAlbumName, notes:notes, created_by:currentUser.id }); if(ins.error) throw new Error(ins.error.message); clearMedia("branchAlbumMedia"); setMsg("branchAlbumMsg", "تمت إضافة المرفقات إلى ألبوم الفرع بنجاح.", "success"); var vr = await sb.from("branch_visit_reports").select("*").order("created_at", { ascending:false }); allVisitReports = vr.data || []; await openBranchDetail(currentBranchAlbumName); }catch(err){ setMsg("branchAlbumMsg", err.message, "error"); } $("saveBranchAlbumBtn").disabled = false; $("saveBranchAlbumBtn").textContent = "حفظ في ألبوم الفرع"; }
+
+async function promoteAdminUser(){ setMsg("promoteAdminMsg", ""); var email = $("newAdminEmail").value.trim().toLowerCase(); if(!email){ setMsg("promoteAdminMsg", "أدخل البريد الإلكتروني.", "error"); return; } $("promoteAdminBtn").disabled = true; var res = await sb.rpc("promote_user_to_admin", { target_email:email }); $("promoteAdminBtn").disabled = false; if(res.error){ setMsg("promoteAdminMsg", res.error.message, "error"); return; } $("newAdminEmail").value = ""; setMsg("promoteAdminMsg", "تم منح صلاحية الإدارة للمستخدم.", "success"); }
+
+async function loadTechnicians(){ setMsg("techMsg", ""); var res = await sb.from("technician_profiles").select("*").order("created_at", { ascending:false }); if(res.error){ setMsg("techMsg", res.error.message, "error"); return; } allTechnicians = res.data || []; if(!allTechnicians.length){ $("techniciansList").innerHTML = '<p class="muted">لا يوجد فنيون.</p>'; return; } $("techniciansList").innerHTML = allTechnicians.map(function(t){ var specs = Array.isArray(t.specialties) && t.specialties.length ? t.specialties.join("، ") : (t.specialty || ""); return '<div class="ticket"><img src="' + escapeHtml(t.photo_url || DEFAULT_AVATAR) + '" class="profile-photo" alt="صورة"><strong>' + escapeHtml(t.full_name || "بدون اسم") + '</strong> <span class="status">' + escapeHtml(t.status || "pending") + '</span><p><b>الموبايل:</b> ' + escapeHtml(t.phone || "") + '</p><p><b>التخصصات:</b> ' + escapeHtml(specs) + '</p><p><b>المدينة:</b> ' + escapeHtml(t.city || "") + ' | <b>الخبرة:</b> ' + escapeHtml(t.experience_years || 0) + ' سنة</p><p>' + escapeHtml(t.bio || "") + '</p><div class="actions"><button class="approve" type="button" onclick="setTechStatus(\'' + t.id + '\',\'approved\')">اعتماد</button><button class="reject" type="button" onclick="setTechStatus(\'' + t.id + '\',\'rejected\')">رفض</button></div></div>'; }).join(""); }
+
+async function setTechStatus(id, status){ var up = await sb.from("technician_profiles").update({ status:status }).eq("id", id); if(up.error){ setMsg("techMsg", up.error.message, "error"); return; } await addNotification(id, "تحديث حالة الحساب", "تم تحديث حالة حسابك إلى: " + status, "profile", id); setMsg("techMsg", "تم تحديث حالة الفني.", "success"); await Promise.all([loadTechnicians(), loadDashboard()]); }
+
+async function loadTechnicianLocations(){ var res = await sb.from("technician_locations").select("*").order("updated_at", { ascending:false }); var rows = res.data || []; if(!rows.length){ $("technicianLocationsList").innerHTML = '<p class="muted">لا توجد مواقع مسجلة.</p>'; return; } $("technicianLocationsList").innerHTML = rows.map(function(l){ return '<div class="ticket"><strong>' + escapeHtml(getTechName(l.technician_id)) + '</strong><br>خط العرض: ' + escapeHtml(l.latitude) + ' | خط الطول: ' + escapeHtml(l.longitude) + '<br><small>آخر تحديث: ' + escapeHtml(formatDate(l.updated_at)) + '</small></div>'; }).join(""); }
+
+function appendAiMessage(role, text){ var box = $("aiLog"); if(!box) return; var d = document.createElement("div"); d.className = "chat-msg " + (role === "user" ? "user-msg" : "bot-msg"); d.textContent = text; box.appendChild(d); box.scrollTop = box.scrollHeight; }
+
+function clearAiChat(){ var box = $("aiLog"); if(box) box.innerHTML = '<div class="chat-msg bot-msg">تم مسح المحادثة. يمكنك طلب تقييم عام أو تقرير حسب المحافظة والمنطقة.</div>'; }
+
+function quickAiPrompt(txt){ $("aiQuestion").value = txt; askAI(); }
+
+function buildLocalGeoReport(mode){ var total = allRequests.length; var open = allRequests.filter(function(r){ return r.status !== "مغلق"; }); var pending = allRequests.filter(function(r){ return r.status === "بانتظار الاعتماد"; }); var urgent = open.filter(function(r){ return r.priority === "عاجلة"; }); var byStatus = {}, byGov = {}, byArea = {}; allRequests.forEach(function(r){ byStatus[r.status || "غير محدد"] = (byStatus[r.status || "غير محدد"] || 0) + 1; var g = parseGeoFromText(r.description); var govKey = g.governorate || "غير محدد"; var areaKey = [g.governorate, g.area].filter(Boolean).join(" - ") || "غير محدد"; byGov[govKey] = (byGov[govKey] || 0) + 1; byArea[areaKey] = (byArea[areaKey] || 0) + 1; }); allVisitReports.forEach(function(v){ var g = parseGeoFromText(v.notes); if(g.governorate) byGov[g.governorate] = (byGov[g.governorate] || 0) + 1; if(g.combined) byArea[g.combined] = (byArea[g.combined] || 0) + 1; }); var lines = []; if(mode === "geo"){ lines.push("تقييم وتقرير التوزيع حسب المحافظات والمناطق:"); lines.push("• المحافظات: " + (Object.keys(byGov).map(function(k){ return k + " (" + byGov[k] + ")"; }).join(" | ") || "لا يوجد")); lines.push("• المناطق والمراكز: " + (Object.keys(byArea).map(function(k){ return k + " (" + byArea[k] + ")"; }).join(" | ") || "لا يوجد")); lines.push("• إجمالي الفروع النشطة في السجلات: " + getUniqueBranchesList().length); }else{ lines.push("تقييم عام وتقرير تشغيلي شامل:"); lines.push("• إجمالي البلاغات: " + total + " | المفتوحة: " + open.length + " | بانتظار الاعتماد: " + pending.length + " | العاجلة: " + urgent.length); lines.push("• توزيع الحالات: " + (Object.keys(byStatus).map(function(k){ return k + ": " + byStatus[k]; }).join(" ، ") || "لا يوجد")); lines.push("• الفنيون المعتمدون: " + allTechnicians.filter(function(t){ return t.status === "approved"; }).length + " | تقارير الزيارات: " + allVisitReports.length + " | الفروع: " + getUniqueBranchesList().length); lines.push("• توزيع المحافظات: " + (Object.keys(byGov).map(function(k){ return k + " (" + byGov[k] + ")"; }).join(" | ") || "غير محدد")); } return lines.join("\n"); }
+
+async function runGeneralEvaluation(mode){ if(!allRequests.length){ var rr = await sb.from("maintenance_requests").select("*"); allRequests = rr.data || []; } if(!allVisitReports.length){ var vr = await sb.from("branch_visit_reports").select("*"); allVisitReports = vr.data || []; } if(!allTechnicians.length){ var tr = await sb.from("technician_profiles").select("*"); allTechnicians = tr.data || []; } var localSummary = buildLocalGeoReport(mode); appendAiMessage("user", mode === "geo" ? "تقييم عام حسب المحافظات والمناطق" : "تقييم عام وتقرير شامل"); appendAiMessage("bot", localSummary); try{ var q = (mode === "geo" ? "اكتب تقريراً وتقييماً منظماً حسب المحافظات والمناطق بناءً على البيانات المتاحة مع التوصيات." : "اكتب تقييماً عاماً وتقريراً تشغيلياً مختصراً ومنظماً لحالة البلاغات والفروع والفنيين مع أهم التوصيات.") + "\nبيانات النظام:\n" + localSummary; var res = await sb.functions.invoke("maintenance-assistant", { body:{ question:q } }); if(!res.error && res.data && res.data.reply) appendAiMessage("bot", res.data.reply); }catch(e){} }
+
+async function askAI(){ var q = $("aiQuestion").value.trim(); if(!q){ setMsg("aiMsg", "اكتب سؤالاً أولاً.", "error"); return; } $("aiQuestion").value = ""; appendAiMessage("user", q); setMsg("aiMsg", "جاري التفكير..."); $("askAiBtn").disabled = true; var contextText = buildLocalGeoReport("general") + "\n" + buildLocalGeoReport("geo"); var res = await sb.functions.invoke("maintenance-assistant", { body:{ question:q + "\n\nسياق البيانات:\n" + contextText } }); $("askAiBtn").disabled = false; if(res.error){ setMsg("aiMsg", "", ""); appendAiMessage("bot", contextText + "\n\nملاحظة: تعذر الاتصال الفوري بالمساعد السحابي (" + res.error.message + ") وتم عرض التقرير المباشر من قاعدة البيانات."); return; } setMsg("aiMsg", ""); appendAiMessage("bot", (res.data && res.data.reply) || "لا يوجد رد."); }
+
+async function addNotification(userId, title, body, entityType, entityId){ if(!userId) return; await sb.from("notifications").insert({ user_id:userId, title:title, body:body, entity_type:entityType || null, entity_id:entityId ? String(entityId) : null }); }
+
+function updateNotifBadge(list){ var unread = (list || []).filter(function(n){ return !n.is_read; }).length; var b = $("headerNotifBadge"); if(!b) return; b.textContent = unread; b.classList.toggle("hidden", unread <= 0); }
+
+async function loadNotifications(role){ var res = await sb.from("notifications").select("*").eq("user_id", currentUser.id).order("created_at", { ascending:false }).limit(40); var list = res.data || []; updateNotifBadge(list); var target = role === "admin" ? $("adminNotifList") : $("techNotifList"); if(!target) return; if(!list.length){ target.innerHTML = '<p class="muted">لا توجد إشعارات.</p>'; return; } target.innerHTML = list.map(function(n){ return '<div class="ticket' + (n.is_read ? '' : ' unread') + '" onclick="markNotificationRead(\'' + n.id + '\',\'' + role + '\')"><strong>' + escapeHtml(n.title || "إشعار") + '</strong>' + (n.is_read ? '' : ' <span class="status">جديد</span>') + '<p>' + escapeHtml(n.body || "") + '</p><small>' + escapeHtml(formatDate(n.created_at)) + '</small></div>'; }).join(""); }
+
+async function markNotificationRead(id, role){ await sb.from("notifications").update({ is_read:true }).eq("id", id).eq("user_id", currentUser.id); await loadNotifications(role || (isAdmin ? "admin" : "technician")); }
+
+async function markAllNotificationsRead(){ await sb.from("notifications").update({ is_read:true }).eq("user_id", currentUser.id).eq("is_read", false); await loadNotifications(isAdmin ? "admin" : "technician"); }
+
+function startLocation(){ if(!navigator.geolocation){ $("locationStatus").textContent = "المتصفح لا يدعم تحديد الموقع."; $("locationStatus").className = "error"; return; } if(watchId !== null) return; $("locationStatus").textContent = "جاري مشاركة الموقع..."; $("locationStatus").className = "success"; watchId = navigator.geolocation.watchPosition(async function(pos){ var up = await sb.from("technician_locations").upsert({ technician_id:currentUser.id, latitude:pos.coords.latitude, longitude:pos.coords.longitude, updated_at:new Date().toISOString() }); if(up.error){ $("locationStatus").textContent = up.error.message; $("locationStatus").className = "error"; } else{ $("locationStatus").textContent = "تم تحديث الموقع: " + pos.coords.latitude.toFixed(5) + "، " + pos.coords.longitude.toFixed(5); $("locationStatus").className = "success"; } }, function(err){ $("locationStatus").textContent = err.message; $("locationStatus").className = "error"; }, { enableHighAccuracy:true, maximumAge:10000, timeout:20000 }); }
+
+function stopLocation(){ if(watchId !== null){ navigator.geolocation.clearWatch(watchId); watchId = null; } var el = $("locationStatus"); if(el){ el.textContent = "الموقع متوقف."; el.className = "notice"; } }
+
+function renderProfile(){ var p = currentProfile || {}; $("profilePreview").src = p.photo_url || DEFAULT_AVATAR; $("profileName").value = p.full_name || ""; $("profilePhone").value = p.phone || ""; $("profileUsername").value = p.username || ""; $("profileAddress").value = p.address || ""; $("profileCity").value = p.city || ""; $("profileExperience").value = p.experience_years || ""; $("profileBio").value = p.bio || ""; var curSpecs = Array.isArray(p.specialties) && p.specialties.length ? p.specialties : (p.specialty ? String(p.specialty).split("،").map(function(s){ return s.trim(); }) : []); $("profileSpecialties").innerHTML = specialties.map(function(s){ var chk = curSpecs.indexOf(s) !== -1 ? " checked" : ""; return '<label><input type="checkbox" class="p-chk" value="' + escapeHtml(s) + '"' + chk + '> ' + escapeHtml(s) + '</label>'; }).join(""); }
+
+function handlePhotoSelection(){ var f = $("profilePhoto").files[0]; if(f) $("profilePreview").src = URL.createObjectURL(f); }
+
+async function saveProfile(){ setMsg("profileMsg", ""); $("saveProfileBtn").disabled = true; $("saveProfileBtn").textContent = "جاري الحفظ..."; var photoUrl = (currentProfile && currentProfile.photo_url) || null; var f = $("profilePhoto").files[0]; if(f){ var ext = (f.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, ""); var path = currentUser.id + "/avatar_" + Date.now() + "." + (ext || "jpg"); var up = await sb.storage.from("technician-profiles").upload(path, f, { upsert:true }); if(up.error){ $("saveProfileBtn").disabled = false; $("saveProfileBtn").textContent = "حفظ"; setMsg("profileMsg", up.error.message, "error"); return; } var pub = sb.storage.from("technician-profiles").getPublicUrl(path); photoUrl = (pub.data && pub.data.publicUrl) || photoUrl; } var chosen = Array.from(document.querySelectorAll(".p-chk:checked")).map(function(x){ return x.value; }); var payload = { id:currentUser.id, full_name:$("profileName").value.trim(), phone:$("profilePhone").value.trim(), username:$("profileUsername").value.trim(), address:$("profileAddress").value.trim(), city:$("profileCity").value.trim(), experience_years:Number($("profileExperience").value || 0), bio:$("profileBio").value.trim(), specialties:chosen, specialty:chosen.join("، "), photo_url:photoUrl, updated_at:new Date().toISOString() }; var res = await sb.from("technician_profiles").upsert(payload).select().single(); $("saveProfileBtn").disabled = false; $("saveProfileBtn").textContent = "حفظ"; if(res.error){ setMsg("profileMsg", res.error.message, "error"); return; } currentProfile = res.data; $("techWelcome").textContent = "مرحباً " + (currentProfile.full_name || currentUser.email); $("techSpecialty").textContent = "التخصصات: " + (currentProfile.specialty || ""); setMsg("profileMsg", "تم حفظ الملف الشخصي.", "success"); }
+
+function subscribeRealtime(){ sb.channel("fp-live").on("postgres_changes", { event:"*", schema:"public", table:"maintenance_requests" }, async function(payload){ if(isAdmin) await loadDashboard(); else await loadMyRequests(); if(payload.eventType === "INSERT" && payload.new){ var msg = "بلاغ جديد لفرع " + (payload.new.branch || ""); showSystemMessage(msg, "notice"); triggerDeviceNotification("Fawry Plus", msg); } }).on("postgres_changes", { event:"*", schema:"public", table:"branch_visit_reports" }, async function(){ if(isAdmin){ await loadVisitReports("admin"); renderMetrics(); if(currentBranchAlbumName && !$("admPage_branchDetail").classList.contains("hidden")) await openBranchDetail(currentBranchAlbumName); }else await loadVisitReports("technician"); }).on("postgres_changes", { event:"INSERT", schema:"public", table:"notifications", filter:"user_id=eq." + currentUser.id }, async function(payload){ await loadNotifications(isAdmin ? "admin" : "technician"); if(payload.new){ showSystemMessage((payload.new.title || "إشعار") + ": " + (payload.new.body || ""), "notice"); triggerDeviceNotification(payload.new.title || "Fawry Plus", payload.new.body || ""); } }).subscribe(); }
+
+renderSpecialties();
+
+initAllGeoControls();
+
+mountVisitForms();
+
+sb.auth.getSession().then(function(r){ if(r.data && r.data.session && r.data.session.user) routeUser(r.data.session.user); else showOnly("login"); });
+
+</script>
+
+</body>
+
+</html>

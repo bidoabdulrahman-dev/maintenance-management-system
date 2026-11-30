@@ -43,7 +43,7 @@ small{color:#607d8b}
 <body>
 <header><h2>نظام إدارة الصيانة</h2><div>Maintenance Management System</div></header>
 <main>
-<div id="systemMessage" class="notice">جاري تشغيل النظام...</div>
+<div id="systemMessage" class="notice">النظام جاهز</div>
 
 <section class="card" id="login">
 <h3>تسجيل الدخول</h3>
@@ -106,20 +106,7 @@ small{color:#607d8b}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-window.addEventListener("DOMContentLoaded", function () {
-  "use strict";
-
-  function $(id) {
-    return document.getElementById(id);
-  }
-
-  function onClick(id, handler) {
-    var el = $(id);
-    if (el) {
-      el.onclick = handler;
-    }
-  }
-
+(function () {
   var SUPABASE_URL = "https://jakozzeeomgfphezticw.supabase.co";
   var SUPABASE_KEY = "sb_publishable_CbNZXmPEeN8Dzl7AC1RAbw_fB0Wty6e";
   var DEFAULT_AVATAR = "https://placehold.co/110x110?text=Profile";
@@ -136,6 +123,8 @@ window.addEventListener("DOMContentLoaded", function () {
   var adminRequests = [];
   var adminTechs = [];
 
+  function $(id) { return document.getElementById(id); }
+
   function msg(id, text, type) {
     var el = $(id);
     if (!el) return;
@@ -146,6 +135,10 @@ window.addEventListener("DOMContentLoaded", function () {
   function system(text, type) {
     msg("systemMessage", text, type || "notice");
   }
+
+  window.onerror = function (message, source, lineno) {
+    system("خطأ برمجي (سطر " + lineno + "): " + message, "error");
+  };
 
   function showOnly(id) {
     var sections = ["login", "signup", "dashboard", "technicianInfo", "technicianDashboard"];
@@ -160,18 +153,14 @@ window.addEventListener("DOMContentLoaded", function () {
   function selected(group) {
     var checked = document.querySelectorAll('input[name="' + group + '"]:checked');
     var list = [];
-    for (var i = 0; i < checked.length; i++) {
-      list.push(checked[i].value);
-    }
+    for (var i = 0; i < checked.length; i++) list.push(checked[i].value);
     return list;
   }
 
   function setSelected(group, values) {
     var list = Array.isArray(values) ? values : [];
     var inputs = document.querySelectorAll('input[name="' + group + '"]');
-    for (var i = 0; i < inputs.length; i++) {
-      inputs[i].checked = list.indexOf(inputs[i].value) !== -1;
-    }
+    for (var i = 0; i < inputs.length; i++) inputs[i].checked = list.indexOf(inputs[i].value) !== -1;
   }
 
   function buildOptions() {
@@ -222,9 +211,7 @@ window.addEventListener("DOMContentLoaded", function () {
 
   async function logout() {
     stopLocation();
-    try {
-      if (db) await db.auth.signOut();
-    } catch (e) {}
+    try { if (db) await db.auth.signOut(); } catch (e) {}
     currentUser = null;
     currentTech = null;
     if ($("password")) $("password").value = "";
@@ -247,7 +234,7 @@ window.addEventListener("DOMContentLoaded", function () {
 
   async function handleLogin() {
     if (!db) {
-      msg("loginMsg", "تعذر الاتصال بقاعدة البيانات. تحقق من الإنترنت وأعد تحميل الصفحة.", "error");
+      msg("loginMsg", "مكتبة Supabase غير محملة بعد.", "error");
       return;
     }
     var email = $("email").value.trim();
@@ -256,7 +243,6 @@ window.addEventListener("DOMContentLoaded", function () {
       msg("loginMsg", "يرجى إدخال البريد الإلكتروني وكلمة المرور.", "error");
       return;
     }
-
     $("loginBtn").disabled = true;
     msg("loginMsg", "جاري تسجيل الدخول...", "notice");
     try {
@@ -275,12 +261,12 @@ window.addEventListener("DOMContentLoaded", function () {
 
   async function handleForgotPassword() {
     if (!db) {
-      msg("loginMsg", "تعذر الاتصال بقاعدة البيانات.", "error");
+      msg("loginMsg", "مكتبة Supabase غير محملة بعد.", "error");
       return;
     }
     var email = $("email").value.trim();
     if (!email) {
-      msg("loginMsg", "اكتب البريد الإلكتروني أولاً لإرسال رابط استعادة كلمة المرور.", "error");
+      msg("loginMsg", "اكتب البريد الإلكتروني أولاً.", "error");
       return;
     }
     $("forgotBtn").disabled = true;
@@ -288,7 +274,7 @@ window.addEventListener("DOMContentLoaded", function () {
     try {
       var res = await db.auth.resetPasswordForEmail(email, { redirectTo: window.location.href });
       if (res.error) throw res.error;
-      msg("loginMsg", "تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني.", "success");
+      msg("loginMsg", "تم إرسال رابط استعادة كلمة المرور.", "success");
     } catch (e) {
       msg("loginMsg", "تعذر إرسال الرابط: " + (e.message || String(e)), "error");
     } finally {
@@ -298,7 +284,7 @@ window.addEventListener("DOMContentLoaded", function () {
 
   async function handleSignup() {
     if (!db) {
-      msg("signupMsg", "تعذر الاتصال بقاعدة البيانات.", "error");
+      msg("signupMsg", "مكتبة Supabase غير محملة بعد.", "error");
       return;
     }
     var fullName = $("fullName").value.trim();
@@ -325,13 +311,11 @@ window.addEventListener("DOMContentLoaded", function () {
     try {
       var res = await db.auth.signUp({ email: email, password: password });
       if (res.error) throw res.error;
-
       var authUserId = res.data && res.data.user ? res.data.user.id : null;
       if (!authUserId) {
         msg("signupMsg", "تم إنشاء الحساب. يرجى تأكيد البريد الإلكتروني ثم تسجيل الدخول.", "success");
         return;
       }
-
       var techRes = await db.from("technicians").insert({
         auth_user_id: authUserId,
         full_name: fullName,
@@ -341,17 +325,13 @@ window.addEventListener("DOMContentLoaded", function () {
         is_active: false
       });
       if (techRes.error) throw techRes.error;
-
-      msg("signupMsg", "تم إنشاء حساب الفني بنجاح وهو الآن بانتظار موافقة الإدارة.", "success");
+      msg("signupMsg", "تم إنشاء حساب الفني بنجاح وهو بانتظار موافقة الإدارة.", "success");
       $("fullName").value = "";
       $("phone").value = "";
       $("signupEmail").value = "";
       $("signupPassword").value = "";
       setSelected("signupSpecialty", []);
-
-      if (res.data && res.data.session) {
-        await enterApp(res.data.user);
-      }
+      if (res.data && res.data.session) await enterApp(res.data.user);
     } catch (e) {
       msg("signupMsg", "تعذر إنشاء الحساب: " + (e.message || String(e)), "error");
     } finally {
@@ -449,15 +429,12 @@ window.addEventListener("DOMContentLoaded", function () {
       $("techniciansList").textContent = "تعذر تحميل الفنيين: " + res.error.message;
       return;
     }
-
     adminTechs = res.data || [];
     $("techniciansList").innerHTML = "";
-
     if (!adminTechs.length) {
       $("techniciansList").textContent = "لا يوجد فنيون مسجلون.";
       return;
     }
-
     adminTechs.forEach(function (t) {
       var box = document.createElement("div");
       box.className = "ticket";
@@ -468,7 +445,6 @@ window.addEventListener("DOMContentLoaded", function () {
 
       var actions = document.createElement("div");
       actions.className = "actions";
-
       if (t.approval_status !== "approved") {
         var a = document.createElement("button");
         a.className = "approve";
@@ -484,11 +460,16 @@ window.addEventListener("DOMContentLoaded", function () {
         a2.onclick = function () { updateTechnician(t.id, "approved", !t.is_active); };
         actions.appendChild(a2);
       }
-
       if (t.approval_status !== "rejected") {
         var r = document.createElement("button");
         r.className = "reject";
         r.type = "button";
         r.textContent = "رفض الطلب";
         r.onclick = function () {
-          if 
+          if (confirm("هل أنت متأكد من رفض الطلب؟")) updateTechnician(t.id, "rejected", false);
+        };
+        actions.appendChild(r);
+      }
+      box.appendChild(actions);
+      $("techniciansList").appendChild(box);
+  

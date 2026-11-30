@@ -43,7 +43,7 @@ small{color:#607d8b}
 <body>
 <header><h2>نظام إدارة الصيانة</h2><div>Maintenance Management System</div></header>
 <main>
-<div id="systemMessage" class="notice">النظام جاهز</div>
+<div id="systemMessage" class="notice">جاري تشغيل النظام...</div>
 
 <section class="card" id="login">
 <h3>تسجيل الدخول</h3>
@@ -472,4 +472,139 @@ small{color:#607d8b}
       }
       box.appendChild(actions);
       $("techniciansList").appendChild(box);
-  
+    });
+  }
+
+  async function updateTechnician(id, status, active) {
+    msg("techMsg", "جاري تحديث بيانات الفني...", "notice");
+    var res = await db.from("technicians").update({ approval_status: status, is_active: active }).eq("id", id);
+    if (res.error) {
+      msg("techMsg", "تعذر التحديث: " + res.error.message, "error");
+      return;
+    }
+    msg("techMsg", "تم تحديث حالة الفني.", "success");
+    await loadTechnicians();
+    renderMetrics();
+  }
+
+  async function loadRequests() {
+    $("requests").textContent = "جاري تحميل البلاغات...";
+    var res = await db.from("maintenance_requests").select("*").order("created_at", { ascending: false }).limit(100);
+    if (res.error) {
+      $("requests").textContent = "تعذر تحميل البلاغات: " + res.error.message;
+      return;
+    }
+    adminRequests = res.data || [];
+    $("requests").innerHTML = "";
+    if (!adminRequests.length) {
+      $("requests").textContent = "لا توجد بلاغات مسجلة.";
+      return;
+    }
+    adminRequests.forEach(function (r) {
+      var box = document.createElement("div");
+      box.className = "ticket";
+      addText(box, "h3", "فرع: " + safeText(r.branch_name));
+      addText(box, "p", "نوع العطل: " + safeText(r.problem_type) + " | الأولوية: " + safeText(r.priority));
+      addText(box, "p", "الوصف: " + safeText(r.description));
+      addText(box, "p", "الحالة: " + safeText(r.status || r.request_status || "غير محددة"));
+      addText(box, "small", "تاريخ التسجيل: " + (r.created_at ? new Date(r.created_at).toLocaleString("ar-EG") : "—"));
+      $("requests").appendChild(box);
+    });
+  }
+
+  function renderMetrics() {
+    var closedStatuses = ["مكتمل", "مكتملة", "مغلق", "مغلقة", "تم الحل", "closed", "completed", "resolved"];
+    var urgent = adminRequests.filter(function (r) { return String(r.priority || "").indexOf("عاجلة") !== -1; }).length;
+    var open = adminRequests.filter(function (r) {
+      var st = String(r.status || r.request_status || "").trim().toLowerCase();
+      return closedStatuses.indexOf(st) === -1;
+    }).length;
+    var items = [
+      ["إجمالي البلاغات", adminRequests.length],
+      ["بلاغات عاجلة", urgent],
+      ["الفنيون المسجلون", adminTechs.length],
+      ["بلاغات تحتاج متابعة", open]
+    ];
+    $("metrics").innerHTML = "";
+    items.forEach(function (pair) {
+      var d = document.createElement("div");
+      d.className = "metric";
+      addText(d, "div", pair[0], "muted");
+      addText(d, "h2", String(pair[1]));
+      $("metrics").appendChild(d);
+    });
+  }
+
+  async function refreshAdminData() {
+    await Promise.all([loadTechnicians(), loadRequests()]);
+    renderMetrics();
+  }
+
+  async function createRequest() {
+    if (!currentUser) return;
+    var branch = $("branch").value.trim();
+    var description = $("description").value.trim();
+    if (!branch || !description) {
+      msg("saveMsg", "اكتب اسم الفرع ووصف العطل.", "error");
+      return;
+    }
+    $("saveBtn").disabled = true;
+    msg("saveMsg", "جاري حفظ البلاغ...", "notice");
+    try {
+      var res = await db.from("maintenance_requests").insert({
+        branch_name: branch,
+        problem_type: $("type").value,
+        priority: $("priority").value,
+        description: description
+      });
+      if (res.error) throw res.error;
+      $("branch").value = "";
+      $("description").value = "";
+      msg("saveMsg", "تم حفظ البلاغ بنجاح.", "success");
+      await loadRequests();
+      renderMetrics();
+    } catch (e) {
+      msg("saveMsg", "تعذر حفظ البلاغ: " + (e.message || String(e)), "error");
+    } finally {
+      $("saveBtn").disabled = false;
+    }
+  }
+
+  function addChat(role, text) {
+    var d = document.createElement("div");
+    d.className = "chat-msg " + (role === "user" ? "user-msg" : "bot-msg");
+    d.textContent = text;
+    $("aiLog").appendChild(d);
+    $("aiLog").scrollTop = $("aiLog").scrollHeight;
+  }
+
+  async function askAI() {
+    var question = $("aiQuestion").value.trim();
+    if (!question) {
+      msg("aiMsg", "اكتب سؤالك الأول.", "error");
+      return;
+    }
+    $("askAiBtn").disabled = true;
+    msg("aiMsg", "جاري تحليل البيانات والرد...", "notice");
+    addChat("user", question);
+    try {
+      var results = await Promise.all([
+        db.from("maintenance_requests").select("*").order("created_at", { ascending: false }).limit(100),
+        db.from("technicians").select("full_name,specialization,approval_status,is_active,created_at").limit(100)
+      ]);
+      if (results[0].error) throw new Error("تعذر قراءة البلاغات: " + results[0].error.message);
+      if (results[1].error) throw new Error("تعذر قراءة الفنيين: " + results[1].error.message);
+
+      var compactRequests = (results[0].data || []).map(function (r) {
+        return {
+          branch: r.branch_name,
+          type: r.problem_type,
+          priority: r.priority,
+          description: r.description,
+          status: r.status || r.request_status || null,
+          created_at: r.created_at || null
+        };
+      });
+      var compactTechs = (results[1].data || []).map(function (t) {
+        return {
+          name: t.full_name,
